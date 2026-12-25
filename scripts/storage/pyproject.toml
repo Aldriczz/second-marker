@@ -1,0 +1,9 @@
+[project]
+name = "local-storage"
+version = "1.0.0"
+description = "Imitates S3 on this computer for the demo and the tests"
+requires-python = ">=3.12"
+dependencies = ["moto[s3,server]>=5.1"]
+
+[tool.uv]
+package = false

@@ -1,0 +1,51 @@
+{
+  "name": "second-marker",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/api",
+    "apps/web"
+  ],
+  "engines": {
+    "node": ">=24.2"
+  },
+  "scripts": {
+    "demo": "npm run build && node scripts/demo.ts",
+    "build": "npm run build --workspaces",
+    "client": "npm run build --workspace apps/api && node apps/api/dist/write-openapi.js openapi.json && npm run client:types",
+    "client:types": "openapi-typescript openapi.json --output apps/web/lib/api-schema.ts --root-types --root-types-no-schema-prefix",
+    "measure": "npm run build && node scripts/measure.ts",
+    "lint": "eslint . && npm run client:types -- --check",
+    "typecheck": "npm run typecheck --workspaces && tsc --noEmit",
+    "test": "npm test --workspaces --if-present",
+    "test:analysis": "uv run --directory apps/analysis pytest -q",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.12",
+    "embedded-postgres": "18.7.0-beta.19",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.3",
+    "exit-hook": "^5.1.0",
+    "openapi-typescript": "^7.13.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.77.0"
+  },
+  "allowScripts": {
+    "@embedded-postgres/windows-x64": true,
+    "@embedded-postgres/linux-x64": true,
+    "@embedded-postgres/linux-arm64": true,
+    "@embedded-postgres/darwin-arm64": true,
+    "@embedded-postgres/darwin-x64": true,
+    "sharp": false,
+    "unrs-resolver": false,
+    "@scarf/scarf": false
+  },
+  "overrides": {
+    "openapi-typescript": {
+      "typescript": "$typescript"
+    }
+  }
+}

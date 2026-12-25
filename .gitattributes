@@ -1,0 +1,4 @@
+# Every file has the same line ends on every system.
+* text=auto eol=lf
+*.png binary
+*.woff2 binary

@@ -1,0 +1,205 @@
+@import 'tailwindcss';
+
+/*
+ * Colour says who wrote something, and nothing else. In double marking the first marker often
+ * uses a red pen and the second a green one, so those two colours belong to the two marks.
+ * The highlighter is for one thing: what still needs the reader's decision.
+ */
+@theme {
+  --color-*: initial;
+  --color-desk: #e4e9e8;
+  --color-sheet: #ffffff;
+  --color-shade: #f1f4f3;
+  --color-ink: #17211f;
+  --color-soft: #475552;
+  --color-rule: #c5cfcd;
+  --color-edge: #6d7c79;
+  --color-pen-1: #c4391d;
+  --color-pen-2: #007a60;
+  --color-highlight: #ffe04a;
+
+  --font-sans: var(--font-atkinson), system-ui, sans-serif;
+  --font-mono: var(--font-atkinson-mono), ui-monospace, monospace;
+
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: 1.45;
+  --text-base: 0.9375rem;
+  --text-base--line-height: 1.5;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.4;
+  --text-xl: 1.625rem;
+  --text-xl--line-height: 1.2;
+  --text-2xl: 2.25rem;
+  --text-2xl--line-height: 1.1;
+}
+
+@layer base {
+  html {
+    background: var(--color-desk);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    /* A focused field stays clear of the bar at the bottom of the marking screen. */
+    scroll-padding-block: 5rem;
+  }
+
+  body {
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  button:not(:disabled),
+  summary,
+  select,
+  input:is([type='checkbox'], [type='radio'], [type='file']),
+  label:has(input:is([type='checkbox'], [type='radio'], [type='file'])) {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+
+  a {
+    text-decoration: underline;
+    text-decoration-color: var(--color-edge);
+    text-underline-offset: 0.2em;
+  }
+  a:hover {
+    text-decoration-color: currentColor;
+    text-decoration-thickness: 2px;
+  }
+  a:active {
+    text-decoration-thickness: 3px;
+  }
+}
+
+@layer components {
+  .sheet {
+    background: var(--color-sheet);
+    border: 1px solid var(--color-rule);
+  }
+
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    padding: 0 1.125rem;
+    border: 1px solid var(--color-ink);
+    background: var(--color-ink);
+    color: var(--color-sheet);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .button:hover:not(:disabled) {
+    background: #31403d;
+  }
+  .button:active:not(:disabled) {
+    background: #000;
+  }
+  .button:disabled {
+    border-color: var(--color-edge);
+    background: var(--color-shade);
+    color: var(--color-soft);
+  }
+
+  .button-plain {
+    background: var(--color-sheet);
+    color: var(--color-ink);
+  }
+  .button-plain:hover:not(:disabled) {
+    background: var(--color-desk);
+  }
+  .button-plain:active:not(:disabled) {
+    background: var(--color-rule);
+  }
+
+  .field {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.625rem;
+    border: 1px solid var(--color-edge);
+    background: var(--color-sheet);
+  }
+  .field[aria-invalid='true'] {
+    border: 2px solid var(--color-ink);
+    background: var(--color-highlight);
+  }
+  .field::placeholder {
+    color: var(--color-soft);
+  }
+
+  .label {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-weight: 600;
+  }
+
+  /* A short link that a thumb can hit too. The area grows, the line of text does not. */
+  .thumb {
+    position: relative;
+  }
+  .thumb::after {
+    content: '';
+    position: absolute;
+    inset: 50% 0 auto;
+    height: 2.75rem;
+    transform: translateY(-50%);
+  }
+
+  .marks {
+    font-family: var(--font-mono);
+    font-weight: 500;
+  }
+
+  /* The highlighter pen, a little lower than the text like a real one. */
+  .highlight {
+    background: linear-gradient(to bottom, transparent 12%, var(--color-highlight) 12% 94%, transparent 94%);
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    padding-inline: 0.2em;
+    margin-inline: -0.2em;
+  }
+
+  /* Tables scroll inside their own box on a narrow screen, never the page. */
+  .table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .table th {
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--color-edge);
+    color: var(--color-soft);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    text-align: left;
+    vertical-align: bottom;
+  }
+  .table td {
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--color-rule);
+    vertical-align: middle;
+  }
+  .table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  .table tbody tr:hover {
+    background: var(--color-shade);
+  }
+  .table .number {
+    text-align: right;
+  }
+  .table td.number {
+    font-family: var(--font-mono);
+  }
+}

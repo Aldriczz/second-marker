@@ -1,0 +1,167 @@
+'use client';
+
+import Link from 'next/link';
+import { type Ref, useRef, useState } from 'react';
+import type { MarkingSheet } from '@contract';
+import { points } from '@/lib/format';
+import { type Entries, pointsOf } from '@/lib/marking/merge';
+import { hasUnsaved, marking, type MarkingState } from '@/lib/marking/slice';
+import { save, submit, useMarking, useMarkingDispatch } from '@/lib/marking/store';
+import { FormMessage } from '../form-message';
+import { pointsFieldId } from './line';
+
+const AFTER_SUBMIT = {
+  open: '',
+  waiting: 'Your mark is in. You will see both marks when the other marker has submitted.',
+  review: 'Both marks are in. They are too far apart, so the coordinator decides.',
+  final: 'Both marks are in, and the final mark is set.',
+};
+
+function statusText(state: MarkingState): string {
+  if (state.sending === 'submitting') return 'Sending your mark';
+  if (state.outcome !== 'open') return AFTER_SUBMIT[state.outcome];
+  if (state.sending === 'saving') return 'Saving';
+  if (state.sending === 'no_connection') {
+    return state.isKept
+      ? 'No connection. Your changes are kept in this browser and sent later.'
+      : 'No connection, and this browser cannot keep your changes. Leave this page open.';
+  }
+  if (hasUnsaved(state)) return 'Not saved yet';
+  return state.version > 0 ? 'Draft saved' : '';
+}
+
+interface Props {
+  sheet: MarkingSheet;
+  submitButton: Ref<HTMLButtonElement>;
+  onSubmitted: () => void;
+}
+
+export function MarkingBar({ sheet, submitButton, onSubmitted }: Props) {
+  const dispatch = useMarkingDispatch();
+  const state = useMarking((all) => all);
+  const [message, setMessage] = useState<{ text: string; about: Entries } | null>(null);
+  const confirmation = useRef<HTMLDialogElement>(null);
+  const refusal = message?.about === state.entries ? message.text : null;
+
+  const isOpen = state.outcome === 'open';
+  const isSubmitted = !isOpen && state.sending !== 'submitting';
+  const parsed = state.rubric.map((line) => pointsOf(line, state.entries[line.id]!));
+  const total = parsed.reduce<number>((sum, value) => (typeof value === 'number' ? sum + value : sum), 0);
+  const maxTotal = state.rubric.reduce((sum, line) => sum + line.maxPoints, 0);
+  const missing = parsed.filter((value) => value === null).length;
+
+  function refuse(text: string, index: number) {
+    // Gone as soon as something is changed.
+    setMessage({ text, about: state.entries });
+    document.getElementById(pointsFieldId(state.rubric[index]!.id))?.focus();
+  }
+
+  function askToSubmit() {
+    const wrong = parsed.indexOf('invalid');
+    if (wrong !== -1) {
+      const line = state.rubric[wrong]!;
+      return refuse(`${line.title}: give 0 to ${line.maxPoints} points, in steps of 0.5.`, wrong);
+    }
+    if (missing > 0) {
+      const text = `${missing} ${missing === 1 ? 'line has' : 'lines have'} no points yet. Zero is allowed, empty is not.`;
+      return refuse(text, parsed.indexOf(null));
+    }
+    const disputed = state.rubric.findIndex((line) => state.conflicts[line.id]);
+    if (disputed !== -1) return refuse('Choose one of the two versions first.', disputed);
+    setMessage(null);
+    confirmation.current?.showModal();
+  }
+
+  async function confirmSubmit() {
+    confirmation.current?.close();
+    await dispatch(submit(state.entries));
+    onSubmitted();
+  }
+
+  return (
+    <>
+      <div className="sheet bottom-0 -mt-px grid gap-3 border-t-2! border-t-ink! px-4 py-3 lg:sticky">
+        <FormMessage message={isOpen ? (refusal ?? state.problem) : null} />
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+          <p className="mr-auto">
+            <span className="marks text-xl">{total}</span>
+            <span className="marks text-soft"> /{maxTotal}</span>
+            {isOpen && missing > 0 && (
+              <span className="ml-3 text-sm text-soft">
+                {missing} {missing === 1 ? 'line' : 'lines'} left
+              </span>
+            )}
+          </p>
+          <p role="status" className="text-sm text-soft">
+            {statusText(state)}
+          </p>
+          {isOpen && (
+            <button ref={submitButton} type="button" className="button" onClick={askToSubmit}>
+              Submit mark
+            </button>
+          )}
+          {isSubmitted && state.outcome !== 'waiting' && (
+            <Link href={`/submissions/${sheet.submissionId}`} className="button button-plain">
+              See both marks
+            </Link>
+          )}
+          {isSubmitted && (
+            <Link
+              href={sheet.nextSubmissionId ? `/submissions/${sheet.nextSubmissionId}/mark` : '/queue'}
+              className="button"
+            >
+              {sheet.nextSubmissionId ? 'Mark the next one' : 'Back to my marking'}
+            </Link>
+          )}
+        </div>
+        {isOpen && (
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              className="button button-plain"
+              disabled={state.past.length === 0}
+              onClick={() => dispatch(marking.undone())}
+            >
+              Undo
+            </button>
+            <button
+              type="button"
+              className="button button-plain"
+              disabled={state.future.length === 0}
+              onClick={() => dispatch(marking.redone())}
+            >
+              Redo
+            </button>
+            {(state.sending === 'no_connection' || state.sending === 'refused') && hasUnsaved(state) && (
+              <button type="button" className="button button-plain" onClick={() => dispatch(save())}>
+                Try to save now
+              </button>
+            )}
+            <p className="hidden text-sm text-soft lg:block">
+              Changes are saved while you type. Enter goes to the next line.
+            </p>
+          </div>
+        )}
+      </div>
+
+      <dialog
+        ref={confirmation}
+        aria-labelledby="confirm-title"
+        className="m-auto w-[min(28rem,calc(100vw-2rem))] border-2 border-ink bg-sheet p-5 text-ink backdrop:bg-ink/60"
+      >
+        <h2 id="confirm-title" className="text-lg font-bold">
+          Submit {points(total)} for {sheet.reference}?
+        </h2>
+        <p className="mt-2 text-soft">You cannot change this mark after you submit it.</p>
+        <div className="mt-4 flex flex-wrap justify-end gap-3">
+          <button type="button" className="button button-plain" onClick={() => confirmation.current?.close()}>
+            Keep editing
+          </button>
+          <button type="button" className="button" onClick={confirmSubmit}>
+            Submit mark
+          </button>
+        </div>
+      </dialog>
+    </>
+  );
+}

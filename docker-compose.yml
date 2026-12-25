@@ -1,0 +1,122 @@
+# docker compose up --build
+# docker compose run --rm migrate node dist/seed.js   (invented data, once, into an empty database)
+x-database: &database
+  PGHOST: db
+  # A user with few rights, made by "migrate". Only the migrations run as the owner of the tables.
+  PGUSER: second_marker_app
+  PGPASSWORD: ${APP_DB_PASSWORD:?}
+  PGDATABASE: second_marker
+
+x-storage: &storage
+  S3_BUCKET: second-marker
+  S3_ENDPOINT: http://storage:5000
+  # The browser uses this one, so it is part of the signed address.
+  S3_PUBLIC_ENDPOINT: http://localhost:3103
+  AWS_REGION: us-east-1
+  AWS_ACCESS_KEY_ID: local
+  AWS_SECRET_ACCESS_KEY: local
+
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: second_marker
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copy .env.example to .env first}
+    volumes:
+      - db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d second_marker"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    build: { context: ., dockerfile: apps/api/Dockerfile }
+    image: second-marker-api
+    command: ["node", "dist/migrate.js"]
+    environment:
+      # For seed.js, which sends a file to the storage from inside the network and not from a browser.
+      <<: *storage
+      S3_PUBLIC_ENDPOINT: http://storage:5000
+      PGHOST: db
+      PGUSER: postgres
+      PGPASSWORD: ${POSTGRES_PASSWORD:?}
+      PGDATABASE: second_marker
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?}
+    depends_on:
+      db: { condition: service_healthy }
+
+  # No published port: only the web app talks to the API.
+  api:
+    image: second-marker-api
+    environment:
+      <<: [*database, *storage]
+      # This setup is plain HTTP on one computer. Behind HTTPS, leave it out.
+      COOKIE_SECURE: "false"
+      ANALYSIS_URL: http://analysis:3102
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      bucket: { condition: service_completed_successfully }
+
+  # Imports run here. "docker compose up --scale worker=2" is safe: the queue gives a job to one of them.
+  worker:
+    image: second-marker-api
+    command: ["node", "dist/worker.js"]
+    environment:
+      <<: [*database, *storage]
+      APP_URL: http://localhost:3100
+      # Without a mail server, the mails are text files in the container: docker compose exec worker sh
+      SMTP_URL: ${SMTP_URL:-}
+      MAIL_FROM: ${MAIL_FROM:-Second Marker <no-reply@localhost>}
+      MAIL_OUTBOX: /tmp/outbox
+    # The check in the image asks the HTTP port, and a worker has none.
+    healthcheck: { disable: true }
+    restart: unless-stopped
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  # Holds nothing that cannot be lost. The API also runs without it.
+  redis:
+    image: redis:8-alpine
+    command: ["redis-server", "--save", "", "--maxmemory", "64mb", "--maxmemory-policy", "volatile-ttl"]
+    restart: unless-stopped
+
+  # An imitation of S3 for one computer. It loses its files when it stops, and it does not check signatures.
+  storage:
+    image: motoserver/moto:5.2.7
+    ports:
+      - "127.0.0.1:3103:5000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000', timeout=2)"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  bucket:
+    image: second-marker-api
+    command: ["node", "-e", "fetch('http://storage:5000/second-marker', { method: 'PUT' }).then((r) => process.exit(r.ok ? 0 : 1))"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      storage: { condition: service_healthy }
+
+  # Statistics about markers. It gets ids and marks from the API, and has no way to the database.
+  analysis:
+    build: apps/analysis
+    image: second-marker-analysis
+    restart: unless-stopped
+
+  web:
+    build: { context: ., dockerfile: apps/web/Dockerfile }
+    image: second-marker-web
+    environment:
+      API_URL: http://api:3101
+      DEMO: ${DEMO:-false}
+      STORAGE_ORIGIN: http://localhost:3103
+    ports:
+      - "127.0.0.1:3100:3100"
+    depends_on:
+      api: { condition: service_healthy }
+
+volumes:
+  db:
