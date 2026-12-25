@@ -314,10 +314,10 @@ What costs money every month, also without visitors: the load balancer, the Farg
 
 ## Not run yet
 
-- The three Docker images and `docker-compose.yml` were never built or started on the computer where this was written. The workflow in `.github/workflows` does both for every push to `main` and every pull request. It publishes the images to the GitHub container registry only when someone starts it by hand on `main`, and that was never done.
+- The three Docker images and `docker-compose.yml` were built and started only in the workflow on GitHub, where they pass, and never on the computer where this was written. There, `docker-compose.yml` starts, gets the invented data and answers its health check, and nobody clicks through it. The workflow publishes the images to the GitHub container registry only when someone starts it by hand on `main`, and that was never done.
 - The Terraform code was applied to moto only, and never planned or applied against a real AWS account. No file was ever stored in real S3.
 - No alarm, trace or metric was ever looked at in a real monitoring tool.
-- The end-to-end tests ran on Windows only. Playwright ends the demo by force there, so each run leaves a folder `second-marker-db-...` in the temporary folder. Ctrl+C on `npm run demo` leaves nothing.
+- The end-to-end tests pass on Windows and, in the workflow, on Linux. On Windows, Playwright ends the demo by force, so each run leaves a folder `second-marker-db-...` in the temporary folder. Ctrl+C on `npm run demo` leaves nothing.
 - It was tested in Chromium only, and not with a screen reader or on a real phone.
 
 ## Missing
