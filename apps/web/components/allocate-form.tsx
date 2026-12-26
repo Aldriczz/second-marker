@@ -48,7 +48,7 @@ export function AllocateForm({ assignmentId, submissions, markers }: AllocateFor
   }
 
   return (
-    <form onSubmit={allocate} className="sheet grid gap-4 p-4 sm:p-5">
+    <form onSubmit={allocate} className="grid gap-4">
       <fieldset>
         <legend className="label">Submissions</legend>
         <div className="flex max-h-48 flex-wrap gap-x-4 overflow-y-auto">
@@ -56,7 +56,7 @@ export function AllocateForm({ assignmentId, submissions, markers }: AllocateFor
             <label key={submission.id} className="flex min-h-11 items-center gap-2">
               <input
                 type="checkbox"
-                className="size-5 accent-ink"
+                className="size-6 accent-ink"
                 checked={!unchecked.includes(submission.id)}
                 onChange={() => toggle(submission.id)}
               />

@@ -29,7 +29,7 @@ export function ChangePasswordForm() {
   }
 
   return (
-    <form onSubmit={change} className="sheet grid gap-4 p-4 sm:p-6">
+    <form onSubmit={change} className="grid gap-5">
       <PasswordField label="Present password" value={current} onChange={setCurrent} autoComplete="current-password" />
       <PasswordField
         label="New password"
@@ -39,7 +39,7 @@ export function ChangePasswordForm() {
         hint={NEW_PASSWORD_HINT}
       />
       <FormMessage message={message} />
-      <button type="submit" className="button" disabled={isSending}>
+      <button type="submit" className="button justify-self-start" disabled={isSending}>
         {isSending ? 'Changing' : 'Change password'}
       </button>
       <p role="status">{isDone && 'Your password is changed. You were signed out on every other device.'}</p>

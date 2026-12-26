@@ -38,12 +38,12 @@ export function MarkingLine({ line, nextLineId, onLastEnter }: Props) {
   }
 
   return (
-    <li className="flex flex-wrap gap-x-4 gap-y-2.5 px-4 py-3.5 sm:px-6">
+    <li className="in-use page-right flex flex-wrap items-start gap-x-5 gap-y-3 py-5 max-lg:pl-(--page-side) focus-within:bg-highlight lg:pl-8">
       <div className="min-w-0 flex-1 basis-40">
-        <label htmlFor={pointsFieldId(line.id)} className="font-semibold">
+        <label htmlFor={pointsFieldId(line.id)} className="text-xl font-bold">
           {line.title}
         </label>
-        <p id={`guidance-${line.id}`} className="text-sm text-soft">
+        <p id={`guidance-${line.id}`} className="mt-1 text-sm">
           {line.guidance}
         </p>
       </div>
@@ -56,20 +56,20 @@ export function MarkingLine({ line, nextLineId, onLastEnter }: Props) {
           aria-describedby={`guidance-${line.id}${isInvalid ? ` limits-${line.id}` : ''}`}
           aria-invalid={isInvalid}
           readOnly={!isOpen}
-          className="field marks w-20 text-right text-lg read-only:border-transparent read-only:bg-shade"
+          className="field marks h-16 w-28 text-right text-[2.25rem] leading-none font-extrabold tracking-[-0.03em] read-only:border-transparent read-only:bg-shade"
           value={entry.points}
           onChange={(event) => change('points', event.target.value)}
           onKeyDown={moveOnEnter}
         />
-        <span className="marks w-10 text-soft">/{line.maxPoints}</span>
+        <span className="marks w-9 text-lg">/{line.maxPoints}</span>
       </div>
       {isInvalid && (
-        <p id={`limits-${line.id}`} className="w-full text-right text-sm font-semibold">
+        <p id={`limits-${line.id}`} className="w-full text-right text-sm font-bold">
           0 to {line.maxPoints}, in steps of 0.5. This line is not saved.
         </p>
       )}
       <div className="flex w-full items-baseline gap-3">
-        <label htmlFor={`comment-${line.id}`} className="text-sm text-soft">
+        <label htmlFor={`comment-${line.id}`} className="w-18 text-sm font-bold">
           Comment<span className="sr-only"> on {line.title}</span>
         </label>
         <textarea
@@ -96,11 +96,11 @@ function Conflict({ line, other }: { line: RubricLine; other: Entry }) {
     document.getElementById(pointsFieldId(line.id))?.focus();
   }
   return (
-    <div role="group" aria-label={`Two versions of ${line.title}`} className="w-full border-2 border-ink p-3">
+    <div role="group" aria-label={`Two versions of ${line.title}`} className="w-full border-2 border-ink bg-sheet p-4">
       <p role="alert">
-        <span className="highlight font-semibold">You also changed this line in another window.</span>
+        <span className="font-bold">You also changed this line in another window.</span>
       </p>
-      <p className="mt-2 text-sm break-words">
+      <p className="mt-2 break-words">
         There: <span className="marks">{other.points || 'no points'}</span>
         {other.comment ? `, "${other.comment}"` : ', no comment'}
       </p>

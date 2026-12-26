@@ -6,8 +6,9 @@ import { AllocateForm } from '@/components/allocate-form';
 import { AttachFile } from '@/components/attach-file';
 import { AssignmentHeading } from '@/components/assignment-heading';
 import { FileLink } from '@/components/file-link';
-import { Progress } from '@/components/progress';
-import { Ruler } from '@/components/ruler';
+import { Print } from '@/components/print';
+import { PART_FILL, ProgressBar } from '@/components/progress';
+import { Stage } from '@/components/stage';
 import { api, read } from '@/lib/api';
 import { amount, MARK_STATE_LABEL, points, STATUS_LABEL } from '@/lib/format';
 
@@ -34,60 +35,60 @@ export default async function AssignmentPage({ params, searchParams }: PageProps
 
   return (
     <>
-      <AssignmentHeading id={id} course={assignment.course} title={assignment.title}>
-        {progress.final > 0 && (
-          <a href={`/api/assignments/${id}/final-marks.csv`} className="button button-plain" download>
-            Download {progress.final} final marks (CSV)
-          </a>
-        )}
-      </AssignmentHeading>
+      <AssignmentHeading id={id} course={assignment.course} title={assignment.title} />
 
-      <section aria-labelledby="reviews" className="mt-8">
-        <div className="grid items-end gap-x-12 gap-y-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-          <h2 id="reviews" className="text-2xl font-bold">
-            {reviews.length === 0 ? (
-              'Nothing needs your decision'
-            ) : (
-              <span className="highlight">
-                {progress.review} {progress.review === 1 ? 'needs' : 'need'} your decision
-              </span>
-            )}
+      <section aria-labelledby="reviews">
+        <Stage waits={reviews.length > 0}>
+          <h2 id="reviews" className="loud">
+            {reviews.length === 0
+              ? 'Nothing needs your decision'
+              : `${progress.review.toLocaleString('en-GB')} ${progress.review === 1 ? 'needs' : 'need'} your decision`}
           </h2>
-          {total > 0 && <Progress progress={progress} />}
-        </div>
-        {reviews.length === 0 ? (
-          <p className="mt-3 max-w-prose text-soft">
+          <p className="mt-4 max-w-prose sm:text-lg">
             A submission comes here when its two marks are more than {points(assignment.tolerance)} apart
             {assignment.lineTolerance !== null &&
               `, or one rubric line by more than ${assignment.lineTolerance}% of its maximum`}
             .
           </p>
-        ) : (
-          <Reviews reviews={reviews} assignment={assignment} />
-        )}
-        {progress.review > reviews.length && (
-          <p className="mt-3">
-            These {reviews.length} are the furthest apart.{' '}
-            <Link href={`/assignments/${id}?status=review#submissions`}>Show all {progress.review}</Link>
-          </p>
+        </Stage>
+        {reviews.length > 0 && (
+          <div className="page">
+            <Reviews reviews={reviews} assignment={assignment} />
+            {progress.review > reviews.length && (
+              <p className="mt-4">
+                These {reviews.length} are the furthest apart.{' '}
+                <Link href={`/assignments/${id}?status=review#submissions`}>Show all {progress.review}</Link>
+              </p>
+            )}
+          </div>
         )}
       </section>
 
-      <div className="mt-12 grid items-start gap-x-8 gap-y-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,3fr)]">
+      <div className="page mt-14 grid items-start gap-x-14 gap-y-14 pb-16 lg:grid-cols-[minmax(0,1fr)_21rem] xl:grid-cols-[minmax(0,1fr)_24rem]">
         <section aria-labelledby="submissions" className="min-w-0">
-          <h2 id="submissions" className="text-xl font-bold">
-            All submissions
-          </h2>
+          <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+            <h2 id="submissions" className="text-2xl font-extrabold">
+              All submissions
+            </h2>
+            {progress.final > 0 && (
+              <a href={`/api/assignments/${id}/final-marks.csv`} className="button button-plain" download>
+                Download {progress.final} final marks (CSV)
+              </a>
+            )}
+          </div>
           {total === 0 ? (
-            <div className="sheet mt-3 p-5">
-              <p className="text-soft">No submissions yet. Import a CSV file, or add them one by one.</p>
+            <div className="mt-5 border-t-4 border-ink pt-5">
+              <p>No submissions yet. Import a CSV file, or add them one by one.</p>
               <Link href={`/assignments/${id}/import`} className="button mt-4">
                 Import a CSV file
               </Link>
             </div>
           ) : (
             <>
-              <nav aria-label="Filter submissions" className="mt-2 flex flex-wrap gap-1">
+              <div className="mt-5">
+                <ProgressBar progress={progress} />
+              </div>
+              <nav aria-label="Filter submissions" className="mt-2 flex flex-wrap gap-1.5">
                 <FilterLink id={id} current={filter} value={null} search={search} label="All" count={total} />
                 {FILTERS.map((entry) => (
                   <FilterLink
@@ -102,23 +103,20 @@ export default async function AssignmentPage({ params, searchParams }: PageProps
                 ))}
               </nav>
               <Search id={id} filter={filter} search={search} />
-              <Submissions rows={assignment.submissions} search={search} />
+              <Submissions rows={assignment.submissions} search={search} max={assignment.maxTotal} />
               <Pages id={id} filter={filter} search={search} assignment={assignment} />
             </>
           )}
         </section>
 
-        <div className="grid min-w-0 gap-10">
+        <div className="grid min-w-0 gap-12">
           {unassigned.length > 0 && (
-            <section aria-labelledby="allocate">
-              <h2 id="allocate" className="text-lg font-bold">
+            <section aria-labelledby="allocate" className="border-t-4 border-ink pt-4">
+              <h2 id="allocate" className="text-xl font-bold">
                 {amount(progress.unassigned, 'submission')} without markers
               </h2>
-              <p className="mt-1 mb-3 text-soft">
-                <Link href={`/assignments/${id}/allocation`} className="text-ink">
-                  Plan them all at once
-                </Link>
-                , or choose two people for a few
+              <p className="mt-2 mb-4">
+                <Link href={`/assignments/${id}/allocation`}>Plan them all at once</Link>, or choose two people for a few
                 {progress.unassigned > unassigned.length && ` of the first ${unassigned.length}`} here.
               </p>
               <AllocateForm
@@ -130,30 +128,24 @@ export default async function AssignmentPage({ params, searchParams }: PageProps
               />
             </section>
           )}
-          <section aria-labelledby="add">
-            <h2 id="add" className="mb-3 text-lg font-bold">
+          <section aria-labelledby="add" className="border-t-4 border-ink pt-4">
+            <h2 id="add" className="mb-4 text-xl font-bold">
               Add a submission
             </h2>
             <AddSubmissionForm assignmentId={id} />
           </section>
-          <section aria-labelledby="rubric">
-            <h2 id="rubric" className="text-lg font-bold">
+          <section aria-labelledby="rubric" className="border-t-4 border-ink pt-4">
+            <h2 id="rubric" className="text-xl font-bold">
               Rubric, out of {assignment.maxTotal}
             </h2>
-            <p className="mt-1 mb-3 text-sm text-soft">
-              Marks up to {points(assignment.tolerance)} apart are averaged
-              {assignment.lineTolerance !== null &&
-                `, unless one line differs by more than ${assignment.lineTolerance}% of its maximum`}
-              .
-            </p>
-            <ol className="divide-y divide-rule border-y border-edge">
+            <ol className="mt-2 divide-y divide-rule">
               {assignment.rubric.map((line) => (
-                <li key={line.id} className="flex items-baseline justify-between gap-4 py-2.5">
-                  <div>
-                    <p className="font-semibold">{line.title}</p>
+                <li key={line.id} className="flex items-baseline justify-between gap-4 py-3">
+                  <div className="min-w-0">
+                    <p className="font-bold">{line.title}</p>
                     <p className="text-sm text-soft">{line.guidance}</p>
                   </div>
-                  <p className="marks">{line.maxPoints}</p>
+                  <p className="marks text-xl">{line.maxPoints}</p>
                 </li>
               ))}
             </ol>
@@ -181,9 +173,9 @@ function listQuery({ status, search, page = 1 }: ListQuery): string {
 
 function Search({ id, filter, search }: { id: string; filter: SubmissionStatus | null; search: string }) {
   return (
-    <form action={`/assignments/${id}`} role="search" className="mt-3 flex flex-wrap items-center gap-2">
+    <form action={`/assignments/${id}`} role="search" className="mt-4 flex flex-wrap items-center gap-2">
       {filter && <input type="hidden" name="status" value={filter} />}
-      <label htmlFor="search" className="font-semibold">
+      <label htmlFor="search" className="font-bold">
         Reference
       </label>
       <input
@@ -232,64 +224,66 @@ function Pages({ id, filter, search, assignment: { page, pages, matching } }: Pa
   );
 }
 
-const REVIEW_COLUMNS = 'lg:grid-cols-[8.5rem_12rem_minmax(0,1fr)_auto] lg:gap-x-8';
+const REVIEW_COLUMNS = 'xl:grid-cols-[9.5rem_15rem_minmax(0,1fr)_auto] xl:gap-x-8';
 
 function Reviews({ reviews, assignment }: { reviews: SubmissionRow[]; assignment: AssignmentDetail }) {
   return (
-    <ol className="sheet mt-5 divide-y divide-rule">
-      {reviews.map((row, index) => {
-        const [first, second] = row.marks;
-        return (
-          <li key={row.id} className={`grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-3 px-4 py-3 sm:px-6 ${REVIEW_COLUMNS}`}>
-            <div>
-              <Link href={`/submissions/${row.id}`} className="marks thumb text-lg font-semibold">
-                {row.reference}
-              </Link>
-              <p className="mt-0.5 text-sm">
-                {points(row.difference!)} apart
-                {/* In a review because of single lines, which the drawing of the totals cannot show. */}
-                {row.difference! <= assignment.tolerance && ', but the lines differ'}
+    <>
+      <p className="border-b-2 border-ink pt-5 pb-3 font-bold xl:pl-[28.5rem]">
+        Black: both gave it. Colour: only one did.
+      </p>
+      <ol className="divide-y-2 divide-ink border-b-2 border-ink">
+        {reviews.map((row, index) => {
+          const [first, second] = row.marks;
+          return (
+            <li key={row.id} className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-3 py-4 ${REVIEW_COLUMNS}`}>
+              <p className="leading-tight">
+                <span
+                  className={`marks mr-1 leading-[0.85] font-extrabold tracking-[-0.05em] ${String(row.difference).length > 4 ? 'text-[2.5rem]' : 'text-[clamp(3rem,2.4rem+1.6vw,4rem)]'}`}
+                >
+                  {row.difference}
+                </span>{' '}
+                <span className="xl:block xl:pt-1.5">
+                  {row.difference === 1 ? 'point' : 'points'} apart
+                  {/* In a review because of single lines, which the drawing of the totals cannot show. */}
+                  {row.difference! <= assignment.tolerance && ', but the lines differ'}
+                </span>
               </p>
-            </div>
-            {/* In the order of the drawing: the first mark above the line, the second below it. */}
-            <div className="max-lg:order-1 max-lg:col-span-2 max-lg:flex max-lg:flex-wrap max-lg:justify-between max-lg:gap-x-4">
-              <MarkOf name={first!.markerName} total={first!.total!} pen="text-pen-1" />
-              <MarkOf name={second!.markerName} total={second!.total!} pen="text-pen-2" />
-            </div>
-            <div className="max-lg:order-2 max-lg:col-span-2">
-              <Ruler
+              {/* In the order of the drawing: the first mark above, the second below. */}
+              <div className="min-w-0 max-xl:order-2 max-xl:col-span-2 max-xl:flex max-xl:flex-wrap max-xl:gap-x-6">
+                <Link href={`/submissions/${row.id}`} className="marks thumb">
+                  {row.reference}
+                </Link>
+                <MarkOf name={first!.markerName} total={first!.total!} pen="text-pen-1" />
+                <MarkOf name={second!.markerName} total={second!.total!} pen="text-pen-2" />
+              </div>
+              <Print
                 first={first!.total!}
                 second={second!.total!}
                 max={assignment.maxTotal}
                 tolerance={assignment.tolerance}
-                tickEvery={10}
+                className="h-14 bg-shade max-xl:order-3 max-xl:col-span-2 xl:h-18"
               />
-              {index === reviews.length - 1 && (
-                <p className="marks flex justify-between text-sm text-soft" aria-hidden="true">
-                  <span>0</span>
-                  <span>{assignment.maxTotal}</span>
-                </p>
-              )}
-            </div>
-            <Link
-              href={`/submissions/${row.id}`}
-              // The furthest apart is the first in the list, and the one to begin with.
-              className={`button ${index === 0 ? '' : 'button-plain'}`}
-              aria-label={`Compare the marks of ${row.reference}`}
-            >
-              Compare
-            </Link>
-          </li>
-        );
-      })}
-    </ol>
+              <Link
+                href={`/submissions/${row.id}`}
+                // The furthest apart is the first in the list, and the one to begin with.
+                className={`button ${index === 0 ? '' : 'button-plain'}`}
+                aria-label={`Compare the marks of ${row.reference}`}
+              >
+                Compare
+              </Link>
+            </li>
+          );
+        })}
+      </ol>
+    </>
   );
 }
 
 function MarkOf({ name, total, pen }: { name: string; total: number; pen: string }) {
   return (
-    <p className="flex items-baseline gap-x-2 text-sm">
-      <span className={`marks text-base lg:w-12 lg:text-right ${pen}`}>{total}</span>
+    <p className="flex max-w-full items-baseline gap-x-2">
+      <span className={`marks xl:w-11 ${pen}`}>{total}</span>
       <span className="min-w-0 break-words">{name}</span>
     </p>
   );
@@ -311,24 +305,25 @@ function FilterLink({ id, current, value, search, label, count }: FilterLinkProp
       scroll={false}
       aria-current={current === value ? 'true' : undefined}
       // Filled instead of underlined: on a phone these wrap, and a line would hang between two rows.
-      className="inline-flex min-h-11 items-center border border-transparent px-3 text-sm no-underline hover:border-edge hover:bg-sheet active:bg-rule aria-[current]:border-ink aria-[current]:bg-sheet aria-[current]:font-semibold"
+      className="inline-flex min-h-11 items-center gap-2 border-2 border-transparent px-2.5 text-sm no-underline hover:border-edge active:bg-rule aria-[current]:border-ink aria-[current]:font-bold"
     >
+      {value && <span className={`size-3.5 border-2 border-ink ${PART_FILL[value]}`} aria-hidden="true" />}
       {label} ({count})
     </Link>
   );
 }
 
-function Submissions({ rows, search }: { rows: SubmissionRow[]; search: string }) {
+function Submissions({ rows, search, max }: { rows: SubmissionRow[]; search: string; max: number }) {
   if (rows.length === 0) {
     return (
-      <p className="sheet mt-3 p-5 text-soft">
+      <p className="mt-5 border-t-4 border-ink pt-4">
         {search ? `No submission here has "${search}" in its reference.` : 'No submission has this status now.'}
       </p>
     );
   }
   // relative, or the hidden text in the table makes the whole page wider on a phone.
   return (
-    <div className="sheet relative mt-3 overflow-x-auto" tabIndex={0} role="region" aria-label="Table of submissions">
+    <div className="relative mt-5 overflow-x-auto" tabIndex={0} role="region" aria-label="Table of submissions">
       <table className="table table-slips" role="table">
         <thead role="rowgroup">
           <tr role="row">
@@ -366,7 +361,7 @@ function Submissions({ rows, search }: { rows: SubmissionRow[]; search: string }
               </td>
               <td role="cell" className="text-sm md:whitespace-nowrap">
                 {row.status === 'review' ? (
-                  <span className="highlight">{STATUS_LABEL.review}</span>
+                  <span className="highlight font-bold">{STATUS_LABEL.review}</span>
                 ) : row.method ? (
                   `Final, ${row.method === 'average' ? 'average' : 'decided'}`
                 ) : row.status === 'unassigned' ? (
@@ -382,9 +377,19 @@ function Submissions({ rows, search }: { rows: SubmissionRow[]; search: string }
               <MarkCell mark={row.marks[0]} pen="text-pen-1" />
               <MarkCell mark={row.marks[1]} pen="text-pen-2" />
               <td role="cell" className="number" data-label="Apart">
-                {row.difference}
+                {row.difference !== null && (
+                  <span className="inline-flex items-center gap-3">
+                    <Print
+                      first={row.marks[0]!.total!}
+                      second={row.marks[1]!.total!}
+                      max={max}
+                      className="h-6 w-28 bg-shade max-xl:hidden"
+                    />
+                    <span className="xl:min-w-9">{row.difference}</span>
+                  </span>
+                )}
               </td>
-              <td role="cell" className="number font-bold" data-label="Final">
+              <td role="cell" className="number text-lg font-extrabold" data-label="Final">
                 {row.finalMark}
               </td>
             </tr>

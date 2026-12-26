@@ -2,8 +2,8 @@ import type { ImportRejection, ImportSummary } from '@contract';
 import { place } from '@/lib/scale';
 
 /**
- * The file as a measuring tape. Ink covers the rows that are done, and a highlighted notch stands at
- * the place of each rejected row, so a block of bad rows looks different from a few scattered ones.
+ * The file from its first row at the left edge to its last one at the right. Ink covers the rows that are
+ * done, and each rejected row is a hole, so a block of bad rows looks different from a few scattered ones.
  */
 export function ImportTape({ entry, rejections }: { entry: ImportSummary; rejections: ImportRejection[] }) {
   const { totalRows, processedRows, addedRows, rejectedRows } = entry;
@@ -11,7 +11,7 @@ export function ImportTape({ entry, rejections }: { entry: ImportSummary; reject
   // The last step does not glide, because the text beside it already says that nothing is left.
   const motion = entry.status === 'running' ? 'transition-[width] duration-500 motion-reduce:transition-none' : '';
   // The first row of the file is row 2. The list can be shorter than the number of rejected rows.
-  const hasEveryNotch = rejections.length === rejectedRows;
+  const hasEveryHole = rejections.length === rejectedRows;
   return (
     <div>
       <div
@@ -21,32 +21,22 @@ export function ImportTape({ entry, rejections }: { entry: ImportSummary; reject
         aria-valuemax={totalRows}
         aria-valuenow={processedRows}
         aria-valuetext={`${processedRows} of ${totalRows} rows, ${addedRows} added, ${rejectedRows} rejected`}
-        className="relative h-14 border-2 border-ink bg-sheet"
+        className="relative h-28 border-y-2 border-ink sm:h-36"
       >
-        <div
-          className={`h-full bg-ink ${motion}`}
-          style={{ width: `${done}%` }}
-        />
-        {Array.from({ length: 9 }, (_, n) => (
-          <span
-            key={n}
-            className={`absolute bottom-0 w-px bg-edge ${n === 4 ? 'h-5' : 'h-3'}`}
-            style={{ left: `${(n + 1) * 10}%` }}
-          />
-        ))}
-        {hasEveryNotch &&
+        <div className={`h-full bg-ink ${motion}`} style={{ width: `${done}%` }} />
+        {hasEveryHole &&
           rejections.map((rejection) => (
             <span
               key={rejection.row}
-              className="absolute top-0 h-8 w-1 -translate-x-1/2 bg-highlight"
-              style={{ left: `${place(rejection.row - 1.5, 0, totalRows)}%` }}
+              className="absolute inset-y-0 min-w-1 bg-(--field)"
+              style={{ left: `${place(rejection.row - 2, 0, totalRows)}%`, width: `${100 / totalRows}%` }}
             />
           ))}
       </div>
-      <div className="marks mt-1 flex justify-between text-sm text-soft" aria-hidden="true">
-        <span>row 1</span>
-        <span>{totalRows.toLocaleString('en-GB')}</span>
-      </div>
+      <p className="page flex justify-between py-2 text-sm">
+        <span>Black rows are in. A hole is a rejected row.</span>
+        <span className="marks">{totalRows.toLocaleString('en-GB')} rows</span>
+      </p>
     </div>
   );
 }

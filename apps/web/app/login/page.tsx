@@ -1,8 +1,7 @@
 import type { Metadata } from 'next';
 import { connection } from 'next/server';
 import { LoginForm } from '@/components/login-form';
-import { BigRuler } from '@/components/ruler';
-import { TopBar } from '@/components/top-bar';
+import { BigPrint } from '@/components/print';
 
 export const metadata: Metadata = { title: 'Sign in' };
 
@@ -11,28 +10,31 @@ export default async function LoginPage() {
   await connection();
   const isDemo = process.env.DEMO === 'true';
   return (
-    <>
-      <TopBar />
-      <main className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] items-start gap-10 px-4 py-8 md:grid-cols-[minmax(0,1fr)_22rem] md:py-16 lg:gap-20 lg:px-8">
-        <div>
-          <h1 className="text-2xl font-bold">Second Marker</h1>
-          <p className="mt-3 max-w-[38ch] text-lg text-soft">
-            Two people mark the same work without seeing each other. This shows where they disagree,
-            before the results go out.
+    <main className="grid min-h-dvh grid-cols-[minmax(0,1fr)] md:grid-cols-[minmax(0,1fr)_23rem] lg:grid-cols-[minmax(0,1fr)_28rem]">
+      <div className="stage stage-waits flex flex-col justify-between gap-y-8 py-6 lg:py-10">
+        <div className="px-4 sm:px-8 lg:px-10">
+          <h1 className="loud">Second Marker</h1>
+          <p className="mt-5 max-w-[34ch] text-lg font-bold sm:text-xl">
+            Two people mark the same work without seeing each other. This shows where they disagree, before the
+            results go out.
           </p>
-          {/* The same drawing as on the page where two marks are compared. */}
-          <figure className="mt-8 md:mt-12">
-            <figcaption className="mb-4 text-sm text-soft">An example: two marks for one report, 14 points apart</figcaption>
-            <BigRuler
-              first={{ name: 'First marker', points: 78 }}
-              second={{ name: 'Second marker', points: 64 }}
-              max={100}
-              tolerance={8}
-            />
-          </figure>
         </div>
+        {/* The same drawing as on the page where two marks are compared. */}
+        <figure>
+          <BigPrint
+            first={{ name: 'First marker', points: 78 }}
+            second={{ name: 'Second marker', points: 64 }}
+            max={100}
+            tolerance={8}
+          />
+          <figcaption className="mt-3 max-w-prose px-4 sm:px-8 lg:px-10">
+            An example: the same work, marked twice, 14 points apart.
+          </figcaption>
+        </figure>
+      </div>
+      <div className="flex flex-col justify-center px-4 py-8 sm:px-8 lg:px-10">
         <LoginForm isDemo={isDemo} />
-      </main>
-    </>
+      </div>
+    </main>
   );
 }

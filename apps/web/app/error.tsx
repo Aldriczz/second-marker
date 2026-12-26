@@ -8,9 +8,9 @@ export default function ErrorWithoutHeader(props: { error: unknown; retry: () =>
   return (
     <>
       <TopBar>
-        <p className="py-2.5 text-lg font-bold">Second Marker</p>
+        <p className="py-2.5 text-lg font-extrabold tracking-tight">Second Marker</p>
       </TopBar>
-      <main className="mx-auto max-w-[86rem] px-4 py-8 lg:px-8">
+      <main className="flex flex-1 flex-col">
         <ErrorPage {...props} />
       </main>
     </>

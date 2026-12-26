@@ -34,8 +34,8 @@ export function LoginForm({ isDemo }: { isDemo: boolean }) {
   }
 
   return (
-    <div className="sheet">
-      <form onSubmit={signIn} className="grid gap-4 p-5 pb-3 sm:p-6 sm:pb-3">
+    <div>
+      <form onSubmit={signIn} className="grid gap-5">
         <div>
           <label className="label" htmlFor="email">
             Email
@@ -65,7 +65,7 @@ export function LoginForm({ isDemo }: { isDemo: boolean }) {
           />
         </div>
         <FormMessage message={message} />
-        <button type="submit" className="button" disabled={isSending}>
+        <button type="submit" className="button min-h-14 text-lg" disabled={isSending}>
           {isSending ? 'Signing in' : 'Sign in'}
         </button>
         <p className="text-sm">
@@ -75,8 +75,8 @@ export function LoginForm({ isDemo }: { isDemo: boolean }) {
         </p>
       </form>
       {isDemo && (
-        <section className="border-t border-rule bg-shade p-5 sm:p-6" aria-labelledby="demo-accounts">
-          <h2 id="demo-accounts" className="font-semibold">
+        <section className="mt-5 border-t-4 border-ink pt-4" aria-labelledby="demo-accounts">
+          <h2 id="demo-accounts" className="text-lg font-bold">
             Demo accounts
           </h2>
           <p className="mt-1 text-sm text-soft">
@@ -87,14 +87,14 @@ export function LoginForm({ isDemo }: { isDemo: boolean }) {
               <li key={account.email}>
                 <button
                   type="button"
-                  className="button button-plain w-full flex-wrap justify-between! gap-x-4 py-1 font-normal!"
+                  className="button button-plain w-full flex-wrap justify-between! gap-x-4 px-4!"
                   onClick={() => {
                     setEmail(account.email);
                     setPassword(DEMO_PASSWORD);
                   }}
                 >
                   <span className="min-w-0 wrap-anywhere">{account.email}</span>
-                  <span className="text-sm text-soft">{account.role}</span>
+                  <span className="text-sm font-normal">{account.role}</span>
                 </button>
               </li>
             ))}

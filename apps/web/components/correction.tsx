@@ -12,8 +12,8 @@ interface CorrectionProps {
 export function Correction({ submissionId, finalMark, average, maxTotal }: CorrectionProps) {
   return (
     // A stored correction makes a new form, closed and empty.
-    <details key={finalMark.decidedAt} className="mt-2">
-      <summary className="inline-flex min-h-11 cursor-pointer items-center underline decoration-edge underline-offset-4 hover:decoration-ink">
+    <details key={finalMark.decidedAt} className="mt-3">
+      <summary className="mb-2 inline-flex min-h-11 items-center underline decoration-edge decoration-2 underline-offset-4 hover:decoration-sheet">
         Correct this final mark
       </summary>
       <DecisionForm submissionId={submissionId} average={average} maxTotal={maxTotal} previous={finalMark.points} />

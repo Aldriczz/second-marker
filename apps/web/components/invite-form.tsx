@@ -34,7 +34,7 @@ export function InviteForm() {
   }
 
   return (
-    <form onSubmit={invite} className="sheet grid gap-4 p-4 sm:p-6">
+    <form onSubmit={invite} className="grid gap-5">
       <div>
         <label className="label" htmlFor="name">
           Name
@@ -71,7 +71,7 @@ export function InviteForm() {
         <RoleChoice role="coordinator" text="Coordinator, makes assignments and decides" chosen={role} onChoose={setRole} />
       </fieldset>
       <FormMessage message={message} />
-      <button type="submit" className="button" disabled={isSending}>
+      <button type="submit" className="button justify-self-start" disabled={isSending}>
         {isSending ? 'Inviting' : 'Send invitation'}
       </button>
       <p role="status" className="text-sm text-soft">
@@ -97,7 +97,7 @@ function RoleChoice({ role, text, chosen, onChoose }: RoleChoiceProps) {
         value={role}
         checked={chosen === role}
         onChange={() => onChoose(role)}
-        className="size-5 accent-ink"
+        className="size-6 accent-ink"
       />
       {text}
     </label>

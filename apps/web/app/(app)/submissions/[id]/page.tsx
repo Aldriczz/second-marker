@@ -6,7 +6,8 @@ import { DecisionForm } from '@/components/decision-form';
 import { FileLink } from '@/components/file-link';
 import { History } from '@/components/history';
 import { Notice } from '@/components/notice';
-import { BigRuler, Ruler } from '@/components/ruler';
+import { BigPrint, Print } from '@/components/print';
+import { Stage } from '@/components/stage';
 import { api, ApiError, read } from '@/lib/api';
 import { formatDateTime, points } from '@/lib/format';
 
@@ -46,117 +47,102 @@ export default async function ComparisonPage({ params }: PageProps<'/submissions
 
   return (
     <>
-      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
-        <div>
-          <p className="text-sm text-soft">
+      <Stage
+        waits={needsDecision && isCoordinator}
+        bleed={
+          <section aria-label="Both totals" className="pb-5">
+            <BigPrint
+              first={{ name: first.markerName, points: first.total }}
+              second={{ name: second.markerName, points: second.total }}
+              max={view.maxTotal}
+              tolerance={view.tolerance}
+              final={view.finalMark?.points}
+            />
+          </section>
+        }
+      >
+        <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
+          <p className="min-w-0">
             {isCoordinator ? (
-              <Link href={`/assignments/${view.assignmentId}`} className="thumb">
+              <Link href={`/assignments/${view.assignmentId}`} className="thumb font-bold">
                 {view.assignmentTitle}
               </Link>
             ) : (
-              view.assignmentTitle
+              <span className="font-bold">{view.assignmentTitle}</span>
             )}
             , {view.course}
           </p>
-          <h1 className="mt-2 text-2xl font-bold">
-            {view.reference}:{' '}
-            {view.difference === 0 && view.linesFarApart.length === 0 && 'both marks are the same'}
-            {view.difference === 0 && view.linesFarApart.length > 0 && (
-              <span className={needsDecision ? 'highlight' : undefined}>the same total, but different marks</span>
-            )}
-            {view.difference > 0 && (
-              <>
-                the marks are{' '}
-                <span className={needsDecision ? 'highlight' : undefined}>
-                  {points(view.difference)} apart
-                </span>
-              </>
+          {view.nextReviewId && (
+            <Link href={`/submissions/${view.nextReviewId}`} className="button button-plain">
+              Next open review
+            </Link>
+          )}
+        </div>
+        <div className="mt-4 grid items-end [@media(height<54rem)]:lg:mt-1 gap-x-12 gap-y-4 xl:grid-cols-[minmax(0,1fr)_24rem]">
+          <h1>
+            <span className="block pb-1 text-xl font-bold">
+              {view.reference}:{view.difference > 0 && ' the marks are'}
+            </span>{' '}
+            {view.difference > 0 ? (
+              // Half a point makes the line longer, and then it would take two rows.
+              <span className={`${Number.isInteger(view.difference) ? 'loud' : 'loud-long'} block`}>{points(view.difference)} apart</span>
+            ) : (
+              <span className="loud-long block">
+                {view.linesFarApart.length > 0 ? 'the same total, but different marks' : 'both marks are the same'}
+              </span>
             )}
           </h1>
-          <p className="mt-3 max-w-[80ch] text-soft">
-            {verdict(view)}
-            {widest.gap > 0 && ` The widest gap is ${widest.line.title}, ${points(widest.gap)}.`}
-          </p>
+          <div className="max-w-prose xl:pb-2">
+            <p className="font-bold sm:text-lg">
+              {verdict(view)}
+              {widest.gap > 0 && ` The widest gap is ${widest.line.title}, ${points(widest.gap)}.`}
+            </p>
+          </div>
         </div>
-        {view.nextReviewId && (
-          <Link href={`/submissions/${view.nextReviewId}`} className="button button-plain">
-            Next open review
-          </Link>
-        )}
-      </div>
+      </Stage>
 
-      <section className="sheet mt-6 px-4 py-5 sm:px-6" aria-label="Both totals">
-        <BigRuler
-          first={{ name: first.markerName, points: first.total }}
-          second={{ name: second.markerName, points: second.total }}
-          max={view.maxTotal}
-          tolerance={view.tolerance}
-        />
-      </section>
+      {view.finalMark && <Outcome view={view} finalMark={view.finalMark} canCorrect={isCoordinator} />}
 
-      <section className="sheet mt-6" aria-label="Marks for each rubric line">
-        <div className={`hidden items-end border-b-2 border-ink lg:grid ${LINE_COLUMNS}`}>
-          <p className="px-6 py-2 text-sm text-soft">Rubric line</p>
-          <p className="col-span-2 border-b-4 border-pen-1 px-4 pt-3 pb-1.5 text-right font-semibold">
-            {first.markerName}
-          </p>
-          <p className="py-2 text-center text-sm text-soft">Points, on one scale</p>
-          <p className="col-span-2 border-b-4 border-pen-2 px-4 pt-3 pb-1.5 font-semibold">{second.markerName}</p>
-        </div>
-        <div className="grid grid-cols-2 border-b-2 border-ink lg:hidden">
-          <p className="border-b-4 border-pen-1 px-4 py-2 font-semibold">{first.markerName}</p>
-          <p className="border-b-4 border-pen-2 px-2 py-2 font-semibold">{second.markerName}</p>
-        </div>
-
-        <ol>
+      <section className="page" aria-label="Marks for each rubric line">
+        <ol className="divide-y-2 divide-ink">
           {lines.map((entry) => (
             <LineRow
               key={entry.line.id}
               {...entry}
               names={[first.markerName, second.markerName]}
-              rulerWidth={(entry.line.maxPoints / longestLine) * 100}
+              width={(entry.line.maxPoints / longestLine) * 100}
               isMarked={needsDecision && isFarApart(entry.line.id)}
             />
           ))}
         </ol>
-
-        <div className={`grid grid-cols-2 items-center gap-x-4 gap-y-1 border-t-2 border-ink px-4 py-3 lg:gap-x-0 lg:px-0 ${LINE_COLUMNS}`}>
-          <h2 className="col-span-2 font-bold lg:col-span-1 lg:px-6">
-            Total <span className="font-normal text-soft">out of {view.maxTotal}</span>
-          </h2>
-          <p className="marks text-xl text-pen-1 lg:col-span-2 lg:px-4 lg:text-right">
-            <span className="sr-only">{first.markerName}: </span>
-            {first.total}
-          </p>
-          <p className="order-last col-span-2 text-sm text-soft lg:order-none lg:col-span-1 lg:text-center">
-            {view.difference === 0 ? 'the same total' : `${points(view.difference)} apart`}
-          </p>
-          <p className="marks text-xl text-pen-2 lg:col-span-2 lg:px-4">
-            <span className="sr-only">{second.markerName}: </span>
-            {second.total}
-          </p>
-        </div>
       </section>
 
       {needsDecision && isCoordinator && (
-        <DecisionForm submissionId={view.submissionId} average={view.average} maxTotal={view.maxTotal} />
+        <div className="on-ink py-4 lg:sticky lg:bottom-0 lg:z-10">
+          <div className="page">
+            <DecisionForm submissionId={view.submissionId} average={view.average} maxTotal={view.maxTotal} />
+          </div>
+        </div>
       )}
       {needsDecision && !isCoordinator && (
-        <p className="sheet mt-6 px-4 py-5 font-semibold sm:px-6">The coordinator will read both marks and decide.</p>
+        <p className="on-ink py-6 text-lg font-bold">
+          <span className="page block">The coordinator will read both marks and decide.</span>
+        </p>
       )}
-      {view.finalMark && <Outcome view={view} finalMark={view.finalMark} canCorrect={isCoordinator} />}
 
-      <div className="mt-12 grid items-start gap-x-8 gap-y-10 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <section aria-labelledby="work">
-          <h2 id="work" className="mb-3 text-xl font-bold">
-            The submitted work
-          </h2>
-          <div className="sheet p-5 sm:p-8">
-            <p className="work">{view.work}</p>
-            {view.hasFile && <FileLink submissionId={view.submissionId} reference={view.reference} />}
-          </div>
-        </section>
-        {view.history && <History events={view.history} />}
+      <div className="stage py-10 lg:py-14">
+        <div className="page grid items-start gap-x-14 gap-y-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+          <section aria-labelledby="work" className="min-w-0">
+            <h2 id="work" className="mb-5 text-2xl font-extrabold">
+              The submitted work
+            </h2>
+            <div className="bg-sheet p-5 sm:p-10">
+              <p className="work">{view.work}</p>
+              {view.hasFile && <FileLink submissionId={view.submissionId} reference={view.reference} />}
+            </div>
+          </section>
+          {view.history && <History events={view.history} />}
+        </div>
       </div>
     </>
   );
@@ -175,51 +161,55 @@ function verdict(view: ComparisonView): string {
   return `${reason}, so ${view.status === 'review' ? 'this needs a decision' : 'the coordinator decided'}.`;
 }
 
-const LINE_COLUMNS = 'lg:grid-cols-[14rem_minmax(0,1fr)_4.75rem_17rem_4.75rem_minmax(0,1fr)]';
-
 interface LineRowProps {
   line: RubricLine;
   first: { points: number; comment: string };
   second: { points: number; comment: string };
   gap: number;
   names: [string, string];
-  rulerWidth: number;
+  /** The share of the longest line, so that one point is equally wide in all of them. */
+  width: number;
   isMarked: boolean;
 }
 
-function LineRow({ line, first, second, gap, names, rulerWidth, isMarked }: LineRowProps) {
+/** The large drawing again, in small: the first marker writes above the ink and the second below it. */
+function LineRow({ line, first, second, gap, names, width, isMarked }: LineRowProps) {
   return (
-    <li className={`grid grid-cols-2 gap-x-4 gap-y-2 border-b border-rule px-4 py-3 last:border-b-0 lg:gap-x-0 lg:px-0 ${LINE_COLUMNS}`}>
-      <h2 className="col-span-2 font-semibold lg:col-span-1 lg:px-6">
-        {line.title} <span className="text-sm font-normal whitespace-nowrap text-soft">max {line.maxPoints}</span>
-      </h2>
-
-      <div className="order-2 lg:order-none lg:col-span-2 lg:grid lg:grid-cols-[minmax(0,1fr)_4.75rem]">
-        <p className="marks text-lg text-pen-1 lg:order-2 lg:pr-4 lg:text-right">
-          <span className="sr-only">{names[0]}: </span>
-          {first.points}
-        </p>
-        <p className="text-sm break-words lg:order-1 lg:pt-1 lg:pl-4">{first.comment}</p>
+    <li className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-3 py-6 sm:gap-x-6 lg:grid-cols-[15rem_minmax(0,1fr)_9rem] lg:gap-x-10">
+      <div>
+        <h2 className="text-xl font-bold">{line.title}</h2>
+        <p className="mt-1 text-sm text-soft">max {line.maxPoints}</p>
       </div>
-
-      <div className="col-span-2 lg:col-span-1">
-        <div style={{ width: `${rulerWidth}%` }}>
-          <Ruler first={first.points} second={second.points} max={line.maxPoints} tickEvery={5}>
-            <span className={isMarked ? 'highlight font-semibold text-ink' : undefined}>
-              {gap === 0 ? 'same' : points(gap)}
-            </span>
-          </Ruler>
+      <p className="order-last text-right max-lg:order-none">
+        <span className={isMarked ? 'highlight inline-block py-1' : undefined}>
+          {gap === 0 ? (
+            <span className="text-xl font-bold">same</span>
+          ) : (
+            <>
+              <span className="marks text-[2rem] leading-none sm:text-[2.5rem] font-extrabold tracking-[-0.04em]">{gap}</span>{' '}
+              {gap === 1 ? 'point' : 'points'}
+            </>
+          )}
+        </span>
+      </p>
+      <div className="min-w-0 max-lg:col-span-2">
+        <Note name={names[0]} {...first} pen="text-pen-1" />
+        <div className="my-1.5 bg-shade" style={{ width: `${width}%` }}>
+          <Print first={first.points} second={second.points} max={line.maxPoints} className="h-10" />
         </div>
-      </div>
-
-      <div className="order-3 lg:order-none lg:col-span-2 lg:grid lg:grid-cols-[4.75rem_minmax(0,1fr)]">
-        <p className="marks text-lg text-pen-2 lg:pl-4">
-          <span className="sr-only">{names[1]}: </span>
-          {second.points}
-        </p>
-        <p className="text-sm break-words lg:pt-1 lg:pr-4">{second.comment}</p>
+        <Note name={names[1]} {...second} pen="text-pen-2" />
       </div>
     </li>
+  );
+}
+
+function Note({ name, points: given, comment, pen }: { name: string; points: number; comment: string; pen: string }) {
+  return (
+    <p className="flex items-baseline gap-x-3">
+      <span className="sr-only">{name}: </span>
+      <span className={`marks min-w-[2.3em] shrink-0 text-xl ${pen}`}>{given}</span>
+      <span className="min-w-0 break-words">{comment}</span>
+    </p>
   );
 }
 
@@ -231,47 +221,47 @@ interface OutcomeProps {
 
 function Outcome({ view, finalMark, canCorrect }: OutcomeProps) {
   return (
-    <section className="sheet mt-6 px-4 py-5 sm:px-6" aria-labelledby="final">
-      <div className="flex flex-wrap items-baseline gap-x-10 gap-y-2">
-        <h2 id="final" className="text-lg font-bold">
-          Final mark{' '}
-          <span className="marks ml-2 text-2xl">
-            {finalMark.points}
-            <span className="text-base text-soft"> / {view.maxTotal}</span>
-          </span>
-        </h2>
-        {finalMark.method === 'average' ? (
-          <p className="text-soft">The average of both marks, set {formatDateTime(finalMark.decidedAt)}.</p>
-        ) : (
+    <section className="on-ink py-6" aria-labelledby="final">
+      <div className="page">
+        <div className="grid items-center gap-x-14 gap-y-3 lg:grid-cols-[auto_minmax(0,1fr)]">
+          <h2 id="final" className="text-xl font-bold">
+            Final mark{' '}
+            <span className="marks text-[clamp(3rem,2rem+4vw,5.5rem)] leading-none font-extrabold tracking-[-0.045em] lg:ml-3">
+              {finalMark.points}
+            </span>
+            <span className="marks text-mist"> / {view.maxTotal}</span>
+          </h2>
           <div className="max-w-[75ch]">
-            <p>{finalMark.reason}</p>
-            <p className="text-sm text-soft">
-              {finalMark.decidedBy}, {formatDateTime(finalMark.decidedAt)}
+            <p className="sm:text-lg">
+              {finalMark.method === 'average' ? 'The average of both marks.' : finalMark.reason}
+            </p>
+            <p className="mt-1 text-sm text-mist">
+              {finalMark.method === 'average' ? 'Set' : `${finalMark.decidedBy},`} {formatDateTime(finalMark.decidedAt)}
             </p>
           </div>
+        </div>
+        {finalMark.corrections.length > 0 && (
+          <ul className="mt-4 border-t border-edge pt-3 text-sm" aria-label="Corrections">
+            {finalMark.corrections.map((correction, index) => (
+              <li key={correction.correctedAt}>
+                Corrected from <span className="marks">{correction.oldPoints}</span> to{' '}
+                <span className="marks">{correction.newPoints}</span> by {correction.correctedBy},{' '}
+                {formatDateTime(correction.correctedAt)}
+                {/* The newest reason is already above, as the reason of the mark. */}
+                {index < finalMark.corrections.length - 1 && `: ${correction.reason}`}
+              </li>
+            ))}
+          </ul>
+        )}
+        {canCorrect && (
+          <Correction
+            submissionId={view.submissionId}
+            finalMark={finalMark}
+            average={view.average}
+            maxTotal={view.maxTotal}
+          />
         )}
       </div>
-      {finalMark.corrections.length > 0 && (
-        <ul className="mt-4 border-t border-rule pt-3 text-sm" aria-label="Corrections">
-          {finalMark.corrections.map((correction, index) => (
-            <li key={correction.correctedAt}>
-              Corrected from <span className="marks">{correction.oldPoints}</span> to{' '}
-              <span className="marks">{correction.newPoints}</span> by {correction.correctedBy},{' '}
-              {formatDateTime(correction.correctedAt)}
-              {/* The newest reason is already above, as the reason of the mark. */}
-              {index < finalMark.corrections.length - 1 && `: ${correction.reason}`}
-            </li>
-          ))}
-        </ul>
-      )}
-      {canCorrect && (
-        <Correction
-          submissionId={view.submissionId}
-          finalMark={finalMark}
-          average={view.average}
-          maxTotal={view.maxTotal}
-        />
-      )}
     </section>
   );
 }

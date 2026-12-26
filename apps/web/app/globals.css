@@ -1,25 +1,26 @@
 @import 'tailwindcss';
 
 /*
- * Colour says who wrote something, and nothing else. In double marking the first marker often
- * uses a red pen and the second a green one, so those two colours belong to the two marks.
- * The highlighter is for one thing: what still needs the reader's decision.
+ * Two inks, printed on each other. The points that both markers gave get both inks and become black.
+ * What stays in one colour is the gap: points that only one of them gave.
+ * Yellow is for one thing: what waits for the reader.
  */
 @theme {
   --color-*: initial;
-  --color-desk: #e4e9e8;
+  --color-ink: #1a171a;
+  --color-soft: #514e57;
+  --color-edge: #6f7280;
+  --color-rule: #c3c8d2;
+  --color-mist: #c9cdd6;
+  --color-calm: #dde2ea;
+  --color-shade: #eef1f5;
   --color-sheet: #ffffff;
-  --color-shade: #f1f4f3;
-  --color-ink: #17211f;
-  --color-soft: #475552;
-  --color-rule: #c5cfcd;
-  --color-edge: #6d7c79;
-  --color-pen-1: #c4391d;
-  --color-pen-2: #007a60;
-  --color-highlight: #ffe04a;
+  --color-pen-1: #d2311a;
+  --color-pen-2: #1d5bde;
+  --color-highlight: #ffe11a;
 
   --font-sans: var(--font-atkinson), system-ui, sans-serif;
-  --font-mono: var(--font-atkinson-mono), ui-monospace, monospace;
+  --font-mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
 
   --text-sm: 0.875rem;
   --text-sm--line-height: 1.45;
@@ -27,32 +28,44 @@
   --text-base--line-height: 1.5;
   --text-lg: 1.25rem;
   --text-lg--line-height: 1.35;
-  --text-xl: clamp(1.5rem, 1.35rem + 0.6vw, 1.75rem);
-  --text-xl--line-height: 1.2;
-  /* For one line on each page: what the reader came for. */
-  --text-2xl: clamp(1.875rem, 1.4rem + 2vw, 2.75rem);
-  --text-2xl--line-height: 1.1;
-  --text-2xl--letter-spacing: -0.015em;
+  --text-xl: clamp(1.5rem, 1.35rem + 0.7vw, 2rem);
+  --text-xl--line-height: 1.15;
+  --text-xl--letter-spacing: -0.015em;
+  --text-2xl: clamp(2rem, 1.6rem + 1.8vw, 3.25rem);
+  --text-2xl--line-height: 1;
+  --text-2xl--letter-spacing: -0.03em;
+  /* For one sentence on each page: what the reader came for. */
+  --text-loud: clamp(2.75rem, 1.25rem + 7.6vw, 8rem);
+  --text-loud--line-height: 0.9;
+  --text-loud--letter-spacing: -0.045em;
+  /* The same for a sentence that is long. */
+  --text-loud-long: clamp(2.5rem, 1.5rem + 4.6vw, 5.5rem);
+  --text-loud-long--line-height: 0.95;
+  --text-loud-long--letter-spacing: -0.04em;
 }
 
 @layer base {
   html {
-    background: var(--color-desk);
+    background: var(--color-sheet);
     color: var(--color-ink);
     font-family: var(--font-sans);
     /* A focused field stays clear of the bar at the bottom of a long screen. */
-    scroll-padding-block: 5rem 8rem;
+    scroll-padding-block: 5rem 10rem;
   }
 
   body {
     font-size: var(--text-base);
     line-height: var(--text-base--line-height);
+    overflow-wrap: break-word;
   }
 
   h1,
   h2,
   h3 {
     text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
   }
 
   button:not(:disabled),
@@ -68,65 +81,125 @@
 
   :focus-visible {
     outline: 3px solid var(--color-ink);
-    outline-offset: 2px;
+    outline-offset: 3px;
   }
 
   a {
     text-decoration: underline;
+    text-decoration-thickness: 2px;
     text-decoration-color: var(--color-edge);
     text-underline-offset: 0.2em;
   }
   a:hover {
     text-decoration-color: currentColor;
-    text-decoration-thickness: 2px;
   }
   a:active {
-    text-decoration-thickness: 3px;
+    text-decoration-thickness: 4px;
   }
 }
 
 @layer components {
-  .sheet {
-    background: var(--color-sheet);
-    border: 1px solid var(--color-rule);
+  .page {
+    width: 100%;
+    max-width: 104rem;
+    margin-inline: auto;
+    padding-inline: clamp(1rem, 3vw, 2.5rem);
   }
 
-  /* The edge of a ruler, with a longer line at every fifth and tenth part. It belongs to the top of a page and of a message. */
-  .ruler-edge::after {
-    content: '';
-    position: absolute;
-    inset: auto 0 0;
-    height: 0.75rem;
-    pointer-events: none;
-    background:
-      repeating-linear-gradient(to right, currentColor 0 1px, transparent 1px 8px) bottom / 100% 4px no-repeat,
-      repeating-linear-gradient(to right, currentColor 0 1px, transparent 1px 40px) bottom / 100% 8px no-repeat,
-      repeating-linear-gradient(to right, currentColor 0 1px, transparent 1px 80px) bottom / 100% 12px no-repeat;
-    opacity: 0.6;
+  /* For a page in two halves: the outer edge of a half stands where the edge of .page stands. */
+  .page-left,
+  .page-right {
+    --page-side: max(clamp(1rem, 3vw, 2.5rem), (100vw - 104rem) / 2 + 2.5rem);
+  }
+  .page-left {
+    padding-left: var(--page-side);
+  }
+  .page-right {
+    padding-right: var(--page-side);
   }
 
-  .topbar {
-    position: relative;
-    padding-bottom: 0.75rem;
+  .loud {
+    font-size: var(--text-loud);
+    line-height: var(--text-loud--line-height);
+    letter-spacing: var(--text-loud--letter-spacing);
+    font-weight: 800;
+  }
+  .loud-long {
+    font-size: var(--text-loud-long);
+    line-height: var(--text-loud-long--line-height);
+    letter-spacing: var(--text-loud-long--letter-spacing);
+    font-weight: 800;
+  }
+
+  /* The field of colour at the top of a page. The parts of a drawing use its colour to cut into the ink. */
+  .stage {
+    --field: var(--color-calm);
+    background: var(--field);
+  }
+  .stage-waits {
+    --field: var(--color-highlight);
+  }
+
+  /* Black areas: the top of every page, and the panel where a mark is finished. */
+  .on-ink {
     background: var(--color-ink);
     color: var(--color-sheet);
+  }
+  .on-ink :focus-visible {
+    outline-color: var(--color-sheet);
+  }
+  .on-ink dialog :focus-visible {
+    outline-color: var(--color-ink);
+  }
+
+  .sheet {
+    background: var(--color-sheet);
+    border: 2px solid var(--color-ink);
+  }
+
+  /*
+   * One mark is one bar of ink, from 0 to its points. The second bar lies a little lower than the first,
+   * so both can be seen, and it is printed over the first one. Position says the same
+   * as colour, and so do the lines in the second ink. Where the inks lie on each other, all of that is black.
+   */
+  .print {
+    position: relative;
+    isolation: isolate;
+  }
+  .print > * {
+    position: absolute;
+  }
+  .print-1,
+  .print-2 {
+    left: 0;
+    height: 80%;
+  }
+  .print-1 {
+    top: 0;
+    background: var(--color-pen-1);
+  }
+  .print-2 {
+    bottom: 0;
+    background: repeating-linear-gradient(135deg, var(--color-pen-2) 0 5px, #0f3a9c 5px 8px);
+    mix-blend-mode: multiply;
   }
 
   .button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 2.75rem;
-    padding: 0 1.125rem;
-    border: 1px solid var(--color-ink);
+    min-height: 3rem;
+    padding: 0.25rem 1.375rem;
+    border: 2px solid var(--color-ink);
     background: var(--color-ink);
     color: var(--color-sheet);
-    font-weight: 600;
+    font-weight: 700;
+    line-height: 1.25;
     text-align: center;
     text-decoration: none;
   }
   .button:hover:not(:disabled) {
-    background: #31403d;
+    background: #45404a;
   }
   .button:active:not(:disabled) {
     background: #000;
@@ -142,24 +215,35 @@
     color: var(--color-ink);
   }
   .button-plain:hover:not(:disabled) {
-    background: var(--color-desk);
+    background: var(--color-calm);
   }
   .button-plain:active:not(:disabled) {
     background: var(--color-rule);
   }
 
+  /* The second choice on a black area. */
+  .button-line {
+    border-color: var(--color-mist);
+  }
+  .button-line:disabled {
+    border-color: var(--color-edge);
+    background: transparent;
+    color: var(--color-mist);
+  }
+
   .field {
     width: 100%;
-    min-height: 2.75rem;
-    padding: 0.5rem 0.625rem;
-    border: 1px solid var(--color-edge);
+    min-height: 3rem;
+    padding: 0.5rem 0.75rem;
+    border: 2px solid var(--color-edge);
     background: var(--color-sheet);
+    color: var(--color-ink);
   }
   .field:hover:not(:read-only) {
     border-color: var(--color-ink);
   }
   .field[aria-invalid='true'] {
-    border: 2px solid var(--color-ink);
+    border-color: var(--color-ink);
     background: var(--color-highlight);
   }
   .field::placeholder {
@@ -169,7 +253,7 @@
   .label {
     display: block;
     margin-bottom: 0.25rem;
-    font-weight: 600;
+    font-weight: 700;
   }
 
   /* A short link that a thumb can hit too. The area grows, the line of text does not. */
@@ -185,26 +269,25 @@
   }
 
   .marks {
-    font-family: var(--font-mono);
-    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
   }
 
   /* What a student handed in is read slowly, so it gets more air than the rest. */
   .work {
     max-width: 68ch;
-    font-size: 1.0625rem;
+    font-size: 1.125rem;
     line-height: 1.65;
     white-space: pre-line;
     overflow-wrap: break-word;
   }
 
-  /* The highlighter pen, a little lower than the text like a real one. */
   .highlight {
-    background: linear-gradient(to bottom, transparent 12%, var(--color-highlight) 12% 94%, transparent 94%) no-repeat;
+    background: var(--color-highlight);
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
-    padding-inline: 0.2em;
-    margin-inline: -0.2em;
+    padding: 0.05em 0.25em;
+    margin-inline: -0.25em;
   }
 
   /* Tables scroll inside their own box on a narrow screen, never the page. */
@@ -213,30 +296,29 @@
     border-collapse: collapse;
   }
   .table th {
-    padding: 0.625rem 1rem;
-    border-bottom: 2px solid var(--color-ink);
-    color: var(--color-soft);
+    padding: 0.5rem 1rem 0.5rem 0;
+    border-bottom: 3px solid var(--color-ink);
     font-size: var(--text-sm);
-    font-weight: 600;
+    font-weight: 700;
     text-align: left;
     vertical-align: bottom;
   }
   .table td {
-    padding: 0.5rem 1rem;
+    padding: 0.625rem 1rem 0.625rem 0;
     border-bottom: 1px solid var(--color-rule);
     vertical-align: middle;
   }
-  .table tbody tr:last-child td {
-    border-bottom: 0;
+  .table :is(th, td):last-child {
+    padding-right: 0.25rem;
   }
   .table tbody tr:hover {
-    background: var(--color-shade);
+    background: #f5f7fa;
   }
   .table .number {
     text-align: right;
   }
   .table td.number {
-    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
   }
 
   /*
@@ -244,10 +326,6 @@
    * hide behind a scroll to the side. The roles are written in the table: "display" would remove them.
    */
   @media (width < 48rem) {
-    .table th,
-    .table td {
-      padding-inline: 0.75rem;
-    }
     .table-slips thead {
       position: absolute;
       width: 1px;
@@ -259,15 +337,15 @@
     .table-slips tbody {
       display: block;
     }
+    .table-slips tbody {
+      border-top: 3px solid var(--color-ink);
+    }
     .table-slips tr {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 0.25rem 1rem;
-      padding: 0.75rem 1rem;
+      padding: 0.75rem 0;
       border-bottom: 1px solid var(--color-rule);
-    }
-    .table-slips tr:last-child {
-      border-bottom: 0;
     }
     .table-slips td,
     .table-slips td.number {
@@ -281,7 +359,6 @@
     .table-slips td[data-label]::before {
       content: attr(data-label) ' ';
       color: var(--color-soft);
-      font-family: var(--font-sans);
       font-size: var(--text-sm);
       font-weight: 400;
     }
@@ -289,35 +366,41 @@
 }
 
 /*
- * Movement points at one thing: the stroke is drawn once, when a page opens with something to decide.
+ * Movement shows how a drawing is made: one ink runs to its mark, then the other, and the gap is left.
  * It does not run again when the page refreshes itself.
  */
 @media (prefers-reduced-motion: no-preference) {
-  :is(h1, h2) .highlight {
-    animation: stroke 450ms 150ms ease-out backwards;
+  .prints-itself > :is(.print-1, .print-2) {
+    animation: run 550ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  }
+  .prints-itself > .print-2 {
+    animation-delay: 220ms;
+  }
+  .prints-itself > .print-label {
+    animation: appear 250ms 620ms backwards;
   }
   .grows {
-    animation: grow 450ms ease-out backwards;
+    animation: run 450ms ease-out backwards;
   }
   .button,
-  .field {
+  .field,
+  .in-use {
     transition:
       background-color 120ms,
       border-color 120ms;
   }
-  .measuring {
-    animation: measure 1.5s ease-in-out 3 alternate;
+  .meets > .print-1 {
+    animation: meet-1 900ms ease-in-out 4 alternate;
+  }
+  .meets > .print-2 {
+    animation: meet-2 900ms ease-in-out 4 alternate;
   }
 }
-@keyframes stroke {
-  from {
-    background-size: 0 100%;
-  }
-  to {
-    background-size: 100% 100%;
-  }
+.prints-itself > *,
+.grows {
+  transform-origin: left;
 }
-@keyframes grow {
+@keyframes run {
   from {
     transform: scaleX(0);
   }
@@ -327,11 +410,13 @@
     opacity: 0;
   }
 }
-@keyframes measure {
+@keyframes meet-1 {
   from {
-    left: 0;
+    width: 82%;
   }
-  to {
-    left: 100%;
+}
+@keyframes meet-2 {
+  from {
+    width: 38%;
   }
 }

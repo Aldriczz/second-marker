@@ -42,7 +42,7 @@ export function SignOutButton({ userId }: { userId: string }) {
       <button
         type="button"
         onClick={ask}
-        className="min-h-11 underline decoration-edge underline-offset-4 hover:decoration-sheet focus-visible:outline-sheet"
+        className="min-h-11 underline decoration-edge decoration-2 underline-offset-4 hover:decoration-sheet"
       >
         {hasFailed ? 'Not signed out. Try again' : 'Sign out'}
       </button>

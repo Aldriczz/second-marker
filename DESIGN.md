@@ -222,43 +222,56 @@ A correction goes from `final` to `final`. It locks the row of the submission li
 
 ## 12. How it looks, and why
 
-A work tool for people who read marks for hours: calm, with one loud thing on each screen. In numbers from 1 (calm) to 3 (bold): energy 1, change between the sections 2, movement 2: a few things move, each for a moment and for a reason.
+**Design read.** The app is a tool for two kinds of people. A coordinator comes with one question: which marks are too far apart, and by how much? A marker comes to read and to give points, sheet after sheet. The interface answers the question before anything else, at a size that can be read from the other side of a room, and then becomes quiet for the work.
 
-**Colour**
+In numbers from 1 (calm) to 3 (bold): energy 3 at the top of a page and 1 in the work below it, rhythm 3, because each page has the shape of its own task, and movement 2.
 
-| Choice | Reason |
-|---|---|
-| A red and a green pen for the two marks | In double marking on paper, the two people often use these colours. No other thing is red or green, so a colour always answers "who wrote this". The position above or below the line says the same without colour |
-| One yellow highlighter | It marks what needs the reader now: an open review, a signal, a wrong value. When everything is done, the lists have no yellow |
-| White sheets on a grey desk, with square corners and no shadows | They stand for paper. Only a dialog and the bar with the final button can lie on top of something, and a dark line shows that edge |
-
-**The ruler**
+**Two inks**
 
 | Choice | Reason |
 |---|---|
-| One drawing for one question: how far are the two marks apart? | The first mark stands above the line and the second below it, in every place. Grey is the allowed part, yellow is what goes over it |
-| Large, with numbers, at the top of a comparison | The answer comes first, and the rubric lines below explain it |
-| Small in the list of open reviews, all on the same scale | The eye can go down the list and compare the gaps without reading a number |
-| The edge of a ruler below the header, and below a message on an empty page | It is the only decoration, and it comes from the thing that the app does |
+| A mark is a bar of ink, and the second bar is printed over the first | Two inks on each other become black. So black is what both people gave, and a colour that is left is what only one of them gave. The gap is not a line between two points. It is the only thing with a colour |
+| The left edge of the window is 0 and the right edge is the full mark | The gap gets all the room that a screen has, and a width always means points |
+| The same drawing in a list, for each rubric line, on the sign-in page and while a page loads | Somebody who has understood it once can read it everywhere. Two totals of 58 show a full black bar, and the lines below show where one ink sticks out |
+| The words "Both gave 69.5" and "Only one gave 17" stand on the drawing | Nobody has to look for a key |
+| The first ink is red and lies higher, the second is blue, lies lower and has diagonal lines | People who do not see the difference between red and blue still have the place and the lines. Black, red and blue also stay apart with every common kind of colour blindness, which red and green would not |
+| A cut where the tolerance ends | The part after it is what makes a review. When the final mark is set, a white line shows it, and the cut is gone. The line follows the number while the coordinator types |
+
+**Colour and form**
+
+| Choice | Reason |
+|---|---|
+| A whole field of yellow at the top when something waits for the reader | An open decision, sheets that are left, a signal to check, a page that failed. When nothing waits, the same field is a calm grey, so the state is clear before the first word is read. Below the field, yellow marks one thing: a line or a status that needs a look |
+| Black areas for the bar at the top and for the place where a mark is finished | The total of a marker and the final mark of a coordinator are the two steps that cannot be taken back without a trace |
+| Square corners, heavy lines, no shadows and no boxes around groups | A line and white space are enough to hold a group together. A box is only used for something that can be pressed or filled in |
+
+**Each page has its own shape**
+
+| Page | Shape, and the reason |
+|---|---|
+| Open decisions | The gap as a large number, then the drawing. The furthest apart comes first, all on the same scale |
+| Comparison | The gap in the largest size, then the drawing from edge to edge. For each rubric line the first marker writes above the ink and the second below it. The decision stays at the bottom of the window |
+| Marking | The work on one side and the points on the other. The line in use is yellow. The points are written large, because the number is the work |
+| Queue of a marker | Sheets side by side, a pile to work through. One box for each rubric line shows what is done |
+| Import | The file as one black tape. A rejected row is a hole, so a block of bad rows looks different from a few scattered ones |
+| Allocation | One bar for each person, with the work that the plan adds, and a table of who would share work with whom |
+| Marker analysis | One drawing for all markers. The zero and the grey band run from the first to the last, in alphabetical order, because it is not a ranking |
 
 **Type and space**
 
 | Choice | Reason |
 |---|---|
-| Atkinson Hyperlegible, and its monospace for marks | It was drawn to keep similar characters apart, such as 1 and l, or 0 and O. The figures of the monospace stand below each other |
-| Text of 16 pixels, and 17 with more space between the lines for the work of a student | The first size is for fields and lists, the second for reading |
-| One line in the largest size on each page | It is what the reader came for: how many reviews are open, how many sheets are left, how far two marks are apart |
-| What needs a decision comes first, then the list, then the forms | This is the order in which a coordinator works |
-| Lists and tables instead of a row of cards with totals | The next step is always one submission, and a total alone does not lead to it |
-| The open sheets of a marker lie side by side, grouped by assignment | They are a pile to work through. One box for each rubric line shows what is done |
+| Atkinson Hyperlegible Next, one family | It was drawn to keep similar characters apart, such as 1 and l, or 0 and O. Its heaviest weight carries the large sentences, and its figures of equal width stand below each other in a column |
+| Text of 16 pixels, and 18 with more space between the lines for the work of a student | The first size is for fields and lists, the second for reading |
+| One sentence in the largest size on each page | It is what the reader came for: how many need a decision, how many sheets are left, how far two marks are apart |
 | On a phone, a row of a table becomes a small slip with its own labels | The final mark must not hide behind a scroll to the side |
 
 **Movement and states**
 
 | Choice | Reason |
 |---|---|
-| The highlighter is drawn once when a page opens, and so is the part of a gap that is over the tolerance | It leads the eye to the decision. It does not run again when the page updates itself |
-| The bar of a running import, the bars of a new plan, and a pointer on a ruler while a page loads | They show that something is happening or has changed. The pointer stops after a few seconds |
+| When a comparison opens, one ink runs to its mark, then the other | It shows how the drawing is made, and leaves the gap. It does not run again when the page updates itself |
+| The tape of a running import, the bars of a new plan, and two inks that look for each other while a page loads | They show that something is happening or has changed. The last one stops after a few seconds |
 | Nothing moves when the system asks for less movement | The same things are in the text |
 | Every state has words | An empty page says what will appear there and how. An error says what is safe and what to do. No state is shown by colour alone |
 

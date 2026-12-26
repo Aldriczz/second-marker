@@ -63,8 +63,8 @@ function Sheet({ sheet, onSubmitted }: { sheet: MarkingSheet; onSubmitted: () =>
   }
 
   return (
-    <form onSubmit={(event) => event.preventDefault()} onKeyDown={handleKeys} noValidate>
-      <ol className="sheet divide-y divide-rule">
+    <form onSubmit={(event) => event.preventDefault()} onKeyDown={handleKeys} noValidate className="flex min-w-0 flex-col">
+      <ol className="flex-1 divide-y-2 divide-ink">
         {rubric.map((line, index) => (
           <MarkingLine
             key={line.id}

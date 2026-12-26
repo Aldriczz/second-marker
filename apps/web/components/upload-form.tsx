@@ -55,7 +55,7 @@ export function UploadForm({ assignmentId }: { assignmentId: string }) {
 
   const isSending = sentPercent !== null;
   return (
-    <form onSubmit={upload} noValidate className="sheet grid gap-4 p-4 sm:p-5">
+    <form onSubmit={upload} noValidate className="grid gap-4">
       <div>
         <label className="label" htmlFor="file">
           CSV file
@@ -70,9 +70,9 @@ export function UploadForm({ assignmentId }: { assignmentId: string }) {
           onChange={(event) => setFile(event.target.files?.[0] ?? null)}
         />
       </div>
-      <div id="file-help" className="grid gap-2 text-sm text-soft">
+      <div id="file-help" className="grid gap-2 text-sm">
         <p>The first line names the columns. Other columns, such as names, are not stored.</p>
-        <pre className="marks overflow-x-auto border border-rule bg-shade px-3 py-2 text-ink" tabIndex={0} aria-label="Example of a file">
+        <pre className="overflow-x-auto bg-shade px-3 py-2 font-mono text-ink" tabIndex={0} aria-label="Example of a file">
           {'reference,work\nS-041,"The first answer"\nS-042,"The second answer"'}
         </pre>
         <p>

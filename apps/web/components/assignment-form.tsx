@@ -5,6 +5,7 @@ import { useState, type SubmitEvent } from 'react';
 import { parsePoints } from '@/lib/scale';
 import { api, send } from '@/lib/send';
 import { FormMessage } from './form-message';
+import { LineBar } from './line-bar';
 
 const emptyLine = (key: number) => ({ key, title: '', guidance: '', maxPoints: '' });
 
@@ -71,7 +72,7 @@ export function AssignmentForm() {
   }
 
   return (
-    <form onSubmit={create} className="sheet min-w-0 p-4 sm:p-6">
+    <form onSubmit={create} className="min-w-0">
       <div className="grid gap-4 md:grid-cols-[1fr_1fr_7rem_9rem]">
         <div>
           <label className="label" htmlFor="course">
@@ -129,22 +130,22 @@ export function AssignmentForm() {
           />
         </div>
       </div>
-      <p id="tolerance-help" className="mt-2 text-sm text-soft">
+      <p id="tolerance-help" className="mt-2 max-w-prose">
         The tolerance is in points. Two marks may differ by this much and still be averaged. Above it,
         you decide.
       </p>
-      <p id="line-tolerance-help" className="mt-1 text-sm text-soft">
+      <p id="line-tolerance-help" className="mt-1 max-w-prose">
         The line tolerance is a share of the maximum of each rubric line. When one line differs by more, you
         decide, also when the totals are the same. Leave it empty to look at the total only.
       </p>
 
       <fieldset className="mt-8">
-        <legend className="text-lg font-bold">Rubric</legend>
-        <ol className="mt-2 divide-y divide-rule border-y border-rule">
+        <legend className="text-2xl font-extrabold">Rubric</legend>
+        <ol className="mt-4 divide-y divide-edge border-y-4 border-ink">
           {lines.map((line, index) => (
             <li
               key={line.key}
-              className="grid grid-cols-[minmax(0,1fr)_6rem] gap-3 py-3 md:grid-cols-[14rem_minmax(0,1fr)_6rem_auto] md:items-end"
+              className="grid grid-cols-[minmax(0,1fr)_6rem] gap-3 py-4 md:grid-cols-[14rem_minmax(0,1fr)_6rem_auto] md:items-end"
             >
               <div>
                 <label className="label" htmlFor={`title-${line.key}`}>
@@ -196,6 +197,15 @@ export function AssignmentForm() {
             </li>
           ))}
         </ol>
+        {total > 0 && (
+          <LineBar
+            className="mt-5 h-8"
+            lines={lines.map((line) => {
+              const max = parsePoints(line.maxPoints, 100);
+              return { key: line.key, max: typeof max === 'number' ? max : 0, points: null };
+            })}
+          />
+        )}
         <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
           <button
             type="button"
@@ -206,12 +216,12 @@ export function AssignmentForm() {
             Add a line
           </button>
           <p>
-            Total <span className="marks ml-1 text-xl">{total}</span>
+            Total <span className="marks ml-1 text-2xl font-extrabold">{total}</span>
           </p>
         </div>
       </fieldset>
 
-      <div className="mt-6 grid gap-3 border-t border-edge pt-6">
+      <div className="mt-6 grid gap-3 pt-2">
         <FormMessage message={message} />
         <button type="submit" className="button justify-self-start" disabled={isSending}>
           {isSending ? 'Creating' : 'Create assignment'}
