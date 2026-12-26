@@ -48,7 +48,7 @@ export function AllocateForm({ assignmentId, submissions, markers }: AllocateFor
   }
 
   return (
-    <form onSubmit={allocate} className="sheet grid gap-4 p-4">
+    <form onSubmit={allocate} className="sheet grid gap-4 p-4 sm:p-5">
       <fieldset>
         <legend className="label">Submissions</legend>
         <div className="flex max-h-48 flex-wrap gap-x-4 overflow-y-auto">

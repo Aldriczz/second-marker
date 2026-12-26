@@ -20,9 +20,9 @@ export default async function ImportPage({ params }: PageProps<'/assignments/[id
   return (
     <>
       <AssignmentHeading id={id} course={course} title={assignmentTitle} />
-      <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <div className="mt-8 grid items-start gap-x-8 gap-y-10 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <section aria-labelledby="upload">
-          <h2 id="upload" className="mb-2 text-lg font-bold">
+          <h2 id="upload" className="mb-3 text-lg font-bold md:mt-1.5">
             Import submissions
           </h2>
           <UploadForm assignmentId={id} />
@@ -30,10 +30,10 @@ export default async function ImportPage({ params }: PageProps<'/assignments/[id
 
         {newest ? (
           <section aria-labelledby="newest" className="min-w-0">
-            <h2 id="newest" className="mb-2 text-lg font-bold">
+            <h2 id="newest" className="mb-3 text-xl font-bold">
               {HEADLINE[newest.status](newest)}
             </h2>
-            <div className="sheet grid gap-5 p-4">
+            <div className="sheet grid gap-5 p-4 sm:p-6">
               <p className="flex flex-wrap justify-between gap-x-6 text-sm text-soft">
                 <span className="min-w-0 break-words">{newest.fileName}</span>
                 <time dateTime={newest.createdAt}>{formatDateTime(newest.createdAt)}</time>
@@ -48,8 +48,8 @@ export default async function ImportPage({ params }: PageProps<'/assignments/[id
             </div>
             {rejections.length > 0 && (
               <>
-                <div className="mt-6 mb-2 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
-                  <h2 className="text-lg font-bold">
+                <div className="mt-8 mb-3 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+                  <h2 className="text-xl font-bold">
                     <span className="highlight">Rejected rows</span>
                   </h2>
                   <a href={`/api/assignments/${id}/imports/${newest.id}/rejected.csv`} className="button button-plain" download>
@@ -96,10 +96,10 @@ export default async function ImportPage({ params }: PageProps<'/assignments/[id
           </section>
         ) : (
           <section aria-labelledby="none">
-            <h2 id="none" className="mb-2 text-lg font-bold">
+            <h2 id="none" className="mb-3 text-xl font-bold">
               No imports yet
             </h2>
-            <p className="sheet p-4 text-soft">
+            <p className="sheet p-5 text-soft sm:p-6">
               The import runs in the background. You can leave this page, and come back to see how far it is
               and which rows were refused.
             </p>
@@ -139,13 +139,13 @@ function Counts({ entry }: { entry: ImportSummary }) {
 
 function Earlier({ imports }: { imports: ImportSummary[] }) {
   return (
-    <section aria-labelledby="earlier" className="mt-8">
-      <h2 id="earlier" className="mb-2 text-lg font-bold">
+    <section aria-labelledby="earlier" className="mt-10">
+      <h2 id="earlier" className="mb-3 text-lg font-bold">
         Earlier imports
       </h2>
       <ul className="sheet divide-y divide-rule">
         {imports.map((entry) => (
-          <li key={entry.id} className="flex flex-wrap justify-between gap-x-6 px-4 py-2 text-sm">
+          <li key={entry.id} className="flex flex-wrap justify-between gap-x-6 px-4 py-3 text-sm sm:px-6">
             <span className="min-w-0 break-words">{entry.fileName}</span>
             <span className="text-soft">
               {entry.status === 'failed' ? 'stopped' : `${entry.addedRows.toLocaleString('en-GB')} added, ${entry.rejectedRows.toLocaleString('en-GB')} rejected`},{' '}

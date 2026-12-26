@@ -17,13 +17,13 @@ export function PairGrid({ markers, pairs }: { markers: Marker[]; pairs: PairCou
     pairs.find((pair) => (pair.first === a && pair.second === b) || (pair.first === b && pair.second === a))?.count ?? 0;
   const columns = markers.slice(0, -1);
   return (
-    <div className="sheet overflow-x-auto p-3" tabIndex={0} role="region" aria-label="Table of shared submissions">
-      <table className="border-separate border-spacing-0.5">
+    <div className="sheet overflow-x-auto p-3 sm:p-5" tabIndex={0} role="region" aria-label="Table of shared submissions">
+      <table className="w-full border-separate border-spacing-0.5">
         <thead>
           <tr>
             <td />
             {columns.map((marker) => (
-              <th key={marker.id} scope="col" className="w-11 pb-1 text-sm font-semibold text-soft">
+              <th key={marker.id} scope="col" className="min-w-5 pb-1 text-sm font-semibold text-soft">
                 <abbr title={marker.name} className="no-underline">
                   {initials(marker.name)}
                 </abbr>
@@ -34,7 +34,7 @@ export function PairGrid({ markers, pairs }: { markers: Marker[]; pairs: PairCou
         <tbody>
           {markers.slice(1).map((row, index) => (
             <tr key={row.id}>
-              <th scope="row" className="pr-3 text-left text-sm font-normal whitespace-nowrap">
+              <th scope="row" className="w-0 pr-2 text-left text-sm font-normal sm:pr-4 sm:whitespace-nowrap">
                 {row.name}
               </th>
               {columns.map((column, position) => {
@@ -44,7 +44,7 @@ export function PairGrid({ markers, pairs }: { markers: Marker[]; pairs: PairCou
                   <td
                     key={column.id}
                     title={`${row.name} and ${column.name}: ${shared}`}
-                    className={`marks h-9 w-11 border border-rule text-center text-sm ${shade(shared, evenShare)}`}
+                    className={`marks h-11 border border-rule text-center text-sm ${shade(shared, evenShare)}`}
                   >
                     {shared}
                   </td>

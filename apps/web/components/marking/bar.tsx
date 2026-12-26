@@ -80,25 +80,50 @@ export function MarkingBar({ sheet, submitButton, onSubmitted }: Props) {
 
   return (
     <>
-      <div className="sheet bottom-0 -mt-px grid gap-3 border-t-2! border-t-ink! px-4 py-3 lg:sticky">
+      <div className="sheet bottom-0 -mt-px grid gap-3 border-t-2! border-t-ink! px-4 py-3 sm:px-6 lg:sticky">
         <FormMessage message={isOpen ? (refusal ?? state.problem) : null} />
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-          <p className="mr-auto">
-            <span className="marks text-xl">{total}</span>
-            <span className="marks text-soft"> /{maxTotal}</span>
-            {isOpen && missing > 0 && (
-              <span className="ml-3 text-sm text-soft">
-                {missing} {missing === 1 ? 'line' : 'lines'} left
-              </span>
-            )}
-          </p>
-          <p role="status" className="text-sm text-soft">
-            {statusText(state)}
-          </p>
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="min-w-0 basis-full sm:flex-1 sm:basis-40">
+            <p className="flex flex-wrap items-baseline gap-x-2">
+              <span className="marks text-2xl">{total}</span>
+              <span className="marks text-soft">/{maxTotal}</span>
+              {isOpen && missing > 0 && (
+                <span className="text-sm text-soft">
+                  {missing} {missing === 1 ? 'line' : 'lines'} left
+                </span>
+              )}
+            </p>
+            <p role="status" className={isSubmitted ? 'font-semibold' : 'text-sm text-soft'}>
+              {statusText(state)}
+            </p>
+          </div>
           {isOpen && (
-            <button ref={submitButton} type="button" className="button" onClick={askToSubmit}>
-              Submit mark
-            </button>
+            <>
+              {(state.sending === 'no_connection' || state.sending === 'refused') && hasUnsaved(state) && (
+                <button type="button" className="button button-plain" onClick={() => dispatch(save())}>
+                  Try to save now
+                </button>
+              )}
+              <button
+                type="button"
+                className="button button-plain max-sm:grow"
+                disabled={state.past.length === 0}
+                onClick={() => dispatch(marking.undone())}
+              >
+                Undo
+              </button>
+              <button
+                type="button"
+                className="button button-plain max-sm:grow"
+                disabled={state.future.length === 0}
+                onClick={() => dispatch(marking.redone())}
+              >
+                Redo
+              </button>
+              <button ref={submitButton} type="button" className="button max-sm:grow" onClick={askToSubmit}>
+                Submit mark
+              </button>
+            </>
           )}
           {isSubmitted && state.outcome !== 'waiting' && (
             <Link href={`/submissions/${sheet.submissionId}`} className="button button-plain">
@@ -114,40 +139,12 @@ export function MarkingBar({ sheet, submitButton, onSubmitted }: Props) {
             </Link>
           )}
         </div>
-        {isOpen && (
-          <div className="flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              className="button button-plain"
-              disabled={state.past.length === 0}
-              onClick={() => dispatch(marking.undone())}
-            >
-              Undo
-            </button>
-            <button
-              type="button"
-              className="button button-plain"
-              disabled={state.future.length === 0}
-              onClick={() => dispatch(marking.redone())}
-            >
-              Redo
-            </button>
-            {(state.sending === 'no_connection' || state.sending === 'refused') && hasUnsaved(state) && (
-              <button type="button" className="button button-plain" onClick={() => dispatch(save())}>
-                Try to save now
-              </button>
-            )}
-            <p className="hidden text-sm text-soft lg:block">
-              Changes are saved while you type. Enter goes to the next line.
-            </p>
-          </div>
-        )}
       </div>
 
       <dialog
         ref={confirmation}
         aria-labelledby="confirm-title"
-        className="m-auto w-[min(28rem,calc(100vw-2rem))] border-2 border-ink bg-sheet p-5 text-ink backdrop:bg-ink/60"
+        className="m-auto w-[min(28rem,calc(100vw-2rem))] border-2 border-ink bg-sheet p-6 text-ink backdrop:bg-ink/60"
       >
         <h2 id="confirm-title" className="text-lg font-bold">
           Submit {points(total)} for {sheet.reference}?

@@ -55,7 +55,7 @@ export function UploadForm({ assignmentId }: { assignmentId: string }) {
 
   const isSending = sentPercent !== null;
   return (
-    <form onSubmit={upload} noValidate className="sheet grid gap-4 p-4">
+    <form onSubmit={upload} noValidate className="sheet grid gap-4 p-4 sm:p-5">
       <div>
         <label className="label" htmlFor="file">
           CSV file

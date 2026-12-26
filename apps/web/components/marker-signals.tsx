@@ -12,11 +12,11 @@ export function MarkerSignals({ analysis }: { analysis: AnalysisView }) {
   const scatterLimit = niceLimit(Math.max(1, ...markers.map((m) => m.scatter ?? 0)));
   return (
     <div className="sheet">
-      <div className={`${COLUMNS} hidden border-b border-edge py-2 text-sm font-semibold text-soft lg:grid`} aria-hidden="true">
+      <div className={`${COLUMNS} hidden border-b-2 border-ink py-3 text-sm font-semibold text-soft md:grid`} aria-hidden="true">
         <p>Marker</p>
         <div>
           <p>Strict or lenient, in points</p>
-          <Axis ends={[`−${leaningLimit}`, '0', `+${leaningLimit}`]} />
+          <Axis ends={[`−${leaningLimit} strict`, '0', `lenient +${leaningLimit}`]} />
         </div>
         <div>
           <p>Scatter, in points</p>
@@ -25,7 +25,7 @@ export function MarkerSignals({ analysis }: { analysis: AnalysisView }) {
       </div>
       <ul className="divide-y divide-rule">
         {markers.map((marker) => (
-          <li key={marker.id} className={`${COLUMNS} py-3`}>
+          <li key={marker.id} className={`${COLUMNS} py-4`}>
             <div>
               <p className="font-semibold">{marker.name}</p>
               <p className="text-sm text-soft">
@@ -41,7 +41,8 @@ export function MarkerSignals({ analysis }: { analysis: AnalysisView }) {
   );
 }
 
-const COLUMNS = 'grid gap-x-8 gap-y-3 px-4 lg:grid-cols-[13rem_minmax(0,3fr)_minmax(0,2fr)] lg:items-start';
+const COLUMNS =
+  'grid gap-x-8 gap-y-3 px-4 sm:px-6 md:grid-cols-[9rem_minmax(0,3fr)_minmax(0,2fr)] md:items-start lg:grid-cols-[13rem_minmax(0,3fr)_minmax(0,2fr)] lg:gap-x-12';
 // The same share of the maximum as in the analysis service. Less than this is never a signal.
 const SMALLEST_LEANING = 0.02;
 
@@ -66,14 +67,14 @@ function Leaning({ marker, limit, smallest }: { marker: MarkerSignal; limit: num
             style={{ left: tick === limit ? 'calc(100% - 1px)' : `${at(tick)}%` }}
           />
         ))}
-        <span className="absolute top-1/2 h-0.5 -translate-y-1/2 bg-ink" style={{ left: `${at(low)}%`, width: `${at(high) - at(low)}%` }} />
+        <span className="absolute top-1/2 h-1 -translate-y-1/2 bg-ink" style={{ left: `${at(low)}%`, width: `${at(high) - at(low)}%` }} />
         <span
-          className={`absolute top-1/2 size-3.5 -translate-1/2 rounded-full border-2 border-ink ${isSignal ? 'bg-highlight' : 'bg-sheet'}`}
+          className={`absolute top-1/2 size-4 -translate-1/2 rounded-full border-2 border-ink ${isSignal ? 'bg-highlight' : 'bg-sheet'}`}
           style={{ left: `${at(marker.leaning)}%` }}
         />
       </div>
-      <div className="lg:hidden" aria-hidden="true">
-        <Axis ends={[`−${limit}`, '0', `+${limit}`]} />
+      <div className="md:hidden" aria-hidden="true">
+        <Axis ends={[`−${limit} strict`, '0', `lenient +${limit}`]} />
       </div>
       <p className="text-sm">
         {isSignal ? (
@@ -99,11 +100,11 @@ function Scatter({ marker, limit }: { marker: MarkerSignal; limit: number }) {
       <Label>Scatter</Label>
       <div className="flex h-7 items-center border-l border-edge" aria-hidden="true">
         <span
-          className={`h-3 border border-ink ${isSignal ? 'bg-highlight' : 'bg-rule'}`}
+          className={`h-4 border border-ink ${isSignal ? 'bg-highlight' : 'bg-rule'}`}
           style={{ width: `${place(marker.scatter, 0, limit)}%` }}
         />
       </div>
-      <div className="lg:hidden" aria-hidden="true">
+      <div className="md:hidden" aria-hidden="true">
         <Axis ends={['0', String(limit)]} />
       </div>
       <p className="text-sm">
@@ -131,14 +132,17 @@ function NotEnough({ label }: { label: string }) {
 
 /** The heading of the column on a wide screen. On a phone each row needs its own. */
 function Label({ children }: { children: string }) {
-  return <p className="text-sm font-semibold text-soft lg:sr-only">{children}</p>;
+  return <p className="text-sm font-semibold text-soft md:sr-only">{children}</p>;
 }
 
 function Axis({ ends }: { ends: string[] }) {
   return (
-    <p className="marks flex justify-between text-sm font-normal text-soft">
+    // Equal columns, so that the zero stands in the middle whatever the words beside it are.
+    <p className="grid auto-cols-fr grid-flow-col text-sm font-normal text-soft">
       {ends.map((end) => (
-        <span key={end}>{end}</span>
+        <span key={end} className="text-center first:text-left last:text-right">
+          {end}
+        </span>
       ))}
     </p>
   );

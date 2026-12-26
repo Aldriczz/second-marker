@@ -11,6 +11,8 @@ const mono = Atkinson_Hyperlegible_Mono({ subsets: ['latin'], variable: '--font-
 export const metadata: Metadata = {
   title: { default: 'Second Marker', template: '%s | Second Marker' },
   description: 'Compare two marks for the same work before results go out.',
+  // The application has no icon. Without this line, every browser asks for one and reports a missing file.
+  icons: { icon: 'data:,' },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

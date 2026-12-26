@@ -38,7 +38,7 @@ export function AddSubmissionForm({ assignmentId }: { assignmentId: string }) {
   }
 
   return (
-    <form onSubmit={add} className="sheet grid gap-4 p-4">
+    <form onSubmit={add} className="sheet grid gap-4 p-4 sm:p-5">
       <div>
         <label className="label" htmlFor="reference">
           Reference <span className="font-normal text-soft">not the name of the student</span>

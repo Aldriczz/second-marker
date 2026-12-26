@@ -8,19 +8,22 @@ interface NavLinkProps {
   children: string;
   /** The background that the link stands on. */
   tone?: 'dark' | 'light';
+  /** Other addresses that belong to this link. It stays marked on them. */
+  section?: string[];
 }
 
-export function NavLink({ href, children, tone = 'dark' }: NavLinkProps) {
-  const isCurrent = usePathname() === href;
+export function NavLink({ href, children, tone = 'dark', section = [] }: NavLinkProps) {
+  const path = usePathname();
+  const current = path === href ? 'page' : section.some((start) => path.startsWith(start)) ? 'true' : undefined;
   const colours =
     tone === 'dark'
-      ? 'focus-visible:outline-sheet aria-[current=page]:border-sheet'
-      : 'aria-[current=page]:border-ink aria-[current=page]:font-semibold';
+      ? 'hover:border-edge focus-visible:outline-sheet aria-[current]:border-sheet aria-[current]:font-semibold'
+      : 'hover:border-edge aria-[current]:border-ink aria-[current]:font-semibold';
   return (
     <Link
       href={href}
-      aria-current={isCurrent ? 'page' : undefined}
-      className={`inline-flex min-h-11 items-center border-b-4 border-transparent pt-1 no-underline hover:border-edge ${colours}`}
+      aria-current={current}
+      className={`inline-flex min-h-11 items-center border-b-4 border-transparent pt-1 no-underline ${colours}`}
     >
       {children}
     </Link>

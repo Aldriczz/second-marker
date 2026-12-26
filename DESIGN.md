@@ -222,17 +222,44 @@ A correction goes from `final` to `final`. It locks the row of the submission li
 
 ## 12. How it looks, and why
 
-A work tool for people who read marks for hours: calm, with one loud thing on each screen. In numbers from 1 (calm) to 3 (bold): energy 1, change between the sections 2, movement 1. Nothing moves except the bar of a running import, and that one stands still when the system asks for less movement.
+A work tool for people who read marks for hours: calm, with one loud thing on each screen. In numbers from 1 (calm) to 3 (bold): energy 1, change between the sections 2, movement 2: a few things move, each for a moment and for a reason.
+
+**Colour**
 
 | Choice | Reason |
 |---|---|
 | A red and a green pen for the two marks | In double marking on paper, the two people often use these colours. No other thing is red or green, so a colour always answers "who wrote this". The position above or below the line says the same without colour |
-| One yellow highlighter | It marks what needs the reader now: an open review, a signal, a wrong value. When everything is done, the screen has no yellow |
-| White sheets on a grey desk, with square corners and no shadows | They stand for paper. Nothing lies on top of anything else except a dialog, so there is nothing for a shadow to explain |
+| One yellow highlighter | It marks what needs the reader now: an open review, a signal, a wrong value. When everything is done, the lists have no yellow |
+| White sheets on a grey desk, with square corners and no shadows | They stand for paper. Only a dialog and the bar with the final button can lie on top of something, and a dark line shows that edge |
+
+**The ruler**
+
+| Choice | Reason |
+|---|---|
+| One drawing for one question: how far are the two marks apart? | The first mark stands above the line and the second below it, in every place. Grey is the allowed part, yellow is what goes over it |
+| Large, with numbers, at the top of a comparison | The answer comes first, and the rubric lines below explain it |
+| Small in the list of open reviews, all on the same scale | The eye can go down the list and compare the gaps without reading a number |
+| The edge of a ruler below the header, and below a message on an empty page | It is the only decoration, and it comes from the thing that the app does |
+
+**Type and space**
+
+| Choice | Reason |
+|---|---|
 | Atkinson Hyperlegible, and its monospace for marks | It was drawn to keep similar characters apart, such as 1 and l, or 0 and O. The figures of the monospace stand below each other |
-| The ruler with two pens on the sign-in page, in the lists and in the comparison | One drawing for the one question of the app: how far are the two apart? |
+| Text of 16 pixels, and 17 with more space between the lines for the work of a student | The first size is for fields and lists, the second for reading |
+| One line in the largest size on each page | It is what the reader came for: how many reviews are open, how many sheets are left, how far two marks are apart |
 | What needs a decision comes first, then the list, then the forms | This is the order in which a coordinator works |
 | Lists and tables instead of a row of cards with totals | The next step is always one submission, and a total alone does not lead to it |
+| The open sheets of a marker lie side by side, grouped by assignment | They are a pile to work through. One box for each rubric line shows what is done |
+| On a phone, a row of a table becomes a small slip with its own labels | The final mark must not hide behind a scroll to the side |
+
+**Movement and states**
+
+| Choice | Reason |
+|---|---|
+| The highlighter is drawn once when a page opens, and so is the part of a gap that is over the tolerance | It leads the eye to the decision. It does not run again when the page updates itself |
+| The bar of a running import, the bars of a new plan, and a pointer on a ruler while a page loads | They show that something is happening or has changed. The pointer stops after a few seconds |
+| Nothing moves when the system asks for less movement | The same things are in the text |
 | Every state has words | An empty page says what will appear there and how. An error says what is safe and what to do. No state is shown by colour alone |
 
-What can be pressed is at least 44 pixels high, except links inside a sentence. Text has a contrast of at least 4.5 to 1, and the borders of fields at least 3 to 1.
+What can be pressed is at least 44 pixels high, except links inside a sentence. Text has a contrast of at least 4.5 to 1 (3 to 1 for the large marks), and the borders of fields at least 3 to 1.

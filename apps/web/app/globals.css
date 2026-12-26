@@ -21,16 +21,18 @@
   --font-sans: var(--font-atkinson), system-ui, sans-serif;
   --font-mono: var(--font-atkinson-mono), ui-monospace, monospace;
 
-  --text-sm: 0.8125rem;
+  --text-sm: 0.875rem;
   --text-sm--line-height: 1.45;
-  --text-base: 0.9375rem;
+  --text-base: 1rem;
   --text-base--line-height: 1.5;
-  --text-lg: 1.125rem;
-  --text-lg--line-height: 1.4;
-  --text-xl: 1.625rem;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.35;
+  --text-xl: clamp(1.5rem, 1.35rem + 0.6vw, 1.75rem);
   --text-xl--line-height: 1.2;
-  --text-2xl: 2.25rem;
+  /* For one line on each page: what the reader came for. */
+  --text-2xl: clamp(1.875rem, 1.4rem + 2vw, 2.75rem);
   --text-2xl--line-height: 1.1;
+  --text-2xl--letter-spacing: -0.015em;
 }
 
 @layer base {
@@ -38,8 +40,8 @@
     background: var(--color-desk);
     color: var(--color-ink);
     font-family: var(--font-sans);
-    /* A focused field stays clear of the bar at the bottom of the marking screen. */
-    scroll-padding-block: 5rem;
+    /* A focused field stays clear of the bar at the bottom of a long screen. */
+    scroll-padding-block: 5rem 8rem;
   }
 
   body {
@@ -89,6 +91,27 @@
     border: 1px solid var(--color-rule);
   }
 
+  /* The edge of a ruler, with a longer line at every fifth and tenth part. It belongs to the top of a page and of a message. */
+  .ruler-edge::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 0.75rem;
+    pointer-events: none;
+    background:
+      repeating-linear-gradient(to right, currentColor 0 1px, transparent 1px 8px) bottom / 100% 4px no-repeat,
+      repeating-linear-gradient(to right, currentColor 0 1px, transparent 1px 40px) bottom / 100% 8px no-repeat,
+      repeating-linear-gradient(to right, currentColor 0 1px, transparent 1px 80px) bottom / 100% 12px no-repeat;
+    opacity: 0.6;
+  }
+
+  .topbar {
+    position: relative;
+    padding-bottom: 0.75rem;
+    background: var(--color-ink);
+    color: var(--color-sheet);
+  }
+
   .button {
     display: inline-flex;
     align-items: center;
@@ -99,6 +122,7 @@
     background: var(--color-ink);
     color: var(--color-sheet);
     font-weight: 600;
+    text-align: center;
     text-decoration: none;
   }
   .button:hover:not(:disabled) {
@@ -131,6 +155,9 @@
     border: 1px solid var(--color-edge);
     background: var(--color-sheet);
   }
+  .field:hover:not(:read-only) {
+    border-color: var(--color-ink);
+  }
   .field[aria-invalid='true'] {
     border: 2px solid var(--color-ink);
     background: var(--color-highlight);
@@ -162,9 +189,18 @@
     font-weight: 500;
   }
 
+  /* What a student handed in is read slowly, so it gets more air than the rest. */
+  .work {
+    max-width: 68ch;
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    white-space: pre-line;
+    overflow-wrap: break-word;
+  }
+
   /* The highlighter pen, a little lower than the text like a real one. */
   .highlight {
-    background: linear-gradient(to bottom, transparent 12%, var(--color-highlight) 12% 94%, transparent 94%);
+    background: linear-gradient(to bottom, transparent 12%, var(--color-highlight) 12% 94%, transparent 94%) no-repeat;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
     padding-inline: 0.2em;
@@ -177,8 +213,8 @@
     border-collapse: collapse;
   }
   .table th {
-    padding: 0.5rem 0.75rem;
-    border-bottom: 1px solid var(--color-edge);
+    padding: 0.625rem 1rem;
+    border-bottom: 2px solid var(--color-ink);
     color: var(--color-soft);
     font-size: var(--text-sm);
     font-weight: 600;
@@ -186,7 +222,7 @@
     vertical-align: bottom;
   }
   .table td {
-    padding: 0.5rem 0.75rem;
+    padding: 0.5rem 1rem;
     border-bottom: 1px solid var(--color-rule);
     vertical-align: middle;
   }
@@ -201,5 +237,101 @@
   }
   .table td.number {
     font-family: var(--font-mono);
+  }
+
+  /*
+   * On a phone each row becomes a slip of paper with its own labels, because the final mark must not
+   * hide behind a scroll to the side. The roles are written in the table: "display" would remove them.
+   */
+  @media (width < 48rem) {
+    .table th,
+    .table td {
+      padding-inline: 0.75rem;
+    }
+    .table-slips thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .table-slips,
+    .table-slips tbody {
+      display: block;
+    }
+    .table-slips tr {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.25rem 1rem;
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--color-rule);
+    }
+    .table-slips tr:last-child {
+      border-bottom: 0;
+    }
+    .table-slips td,
+    .table-slips td.number {
+      padding: 0;
+      border: 0;
+      text-align: left;
+    }
+    .table-slips td:empty {
+      display: none;
+    }
+    .table-slips td[data-label]::before {
+      content: attr(data-label) ' ';
+      color: var(--color-soft);
+      font-family: var(--font-sans);
+      font-size: var(--text-sm);
+      font-weight: 400;
+    }
+  }
+}
+
+/*
+ * Movement points at one thing: the stroke is drawn once, when a page opens with something to decide.
+ * It does not run again when the page refreshes itself.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  :is(h1, h2) .highlight {
+    animation: stroke 450ms 150ms ease-out backwards;
+  }
+  .grows {
+    animation: grow 450ms ease-out backwards;
+  }
+  .button,
+  .field {
+    transition:
+      background-color 120ms,
+      border-color 120ms;
+  }
+  .measuring {
+    animation: measure 1.5s ease-in-out 3 alternate;
+  }
+}
+@keyframes stroke {
+  from {
+    background-size: 0 100%;
+  }
+  to {
+    background-size: 100% 100%;
+  }
+}
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes measure {
+  from {
+    left: 0;
+  }
+  to {
+    left: 100%;
   }
 }

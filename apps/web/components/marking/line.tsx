@@ -38,7 +38,7 @@ export function MarkingLine({ line, nextLineId, onLastEnter }: Props) {
   }
 
   return (
-    <li className="flex flex-wrap gap-x-4 gap-y-2 px-4 py-3">
+    <li className="flex flex-wrap gap-x-4 gap-y-2.5 px-4 py-3.5 sm:px-6">
       <div className="min-w-0 flex-1 basis-40">
         <label htmlFor={pointsFieldId(line.id)} className="font-semibold">
           {line.title}
@@ -56,12 +56,12 @@ export function MarkingLine({ line, nextLineId, onLastEnter }: Props) {
           aria-describedby={`guidance-${line.id}${isInvalid ? ` limits-${line.id}` : ''}`}
           aria-invalid={isInvalid}
           readOnly={!isOpen}
-          className="field marks w-20 text-right text-lg read-only:border-rule"
+          className="field marks w-20 text-right text-lg read-only:border-transparent read-only:bg-shade"
           value={entry.points}
           onChange={(event) => change('points', event.target.value)}
           onKeyDown={moveOnEnter}
         />
-        <span className="marks w-9 text-soft">/{line.maxPoints}</span>
+        <span className="marks w-10 text-soft">/{line.maxPoints}</span>
       </div>
       {isInvalid && (
         <p id={`limits-${line.id}`} className="w-full text-right text-sm font-semibold">
@@ -78,7 +78,7 @@ export function MarkingLine({ line, nextLineId, onLastEnter }: Props) {
           maxLength={2000}
           placeholder={isOpen ? undefined : 'None'}
           readOnly={!isOpen}
-          className="field block min-w-0 resize-none field-sizing-content text-sm read-only:border-rule"
+          className="field block min-w-0 resize-none field-sizing-content read-only:border-transparent read-only:bg-shade"
           value={entry.comment}
           onChange={(event) => change('comment', event.target.value)}
         />

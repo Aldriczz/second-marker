@@ -30,7 +30,7 @@ export function SetPasswordForm() {
 
   if (isDone) {
     return (
-      <div className="sheet grid gap-4 p-5" role="status">
+      <div className="sheet grid gap-4 p-5 sm:p-6" role="status">
         <p>Your password is stored. If you were signed in somewhere else, that has ended.</p>
         <Link href="/login" className="button">
           Go to the sign-in page
@@ -39,7 +39,7 @@ export function SetPasswordForm() {
     );
   }
   return (
-    <form onSubmit={store} className="sheet grid gap-4 p-5">
+    <form onSubmit={store} className="sheet grid gap-4 p-5 sm:p-6">
       <PasswordField
         label="New password"
         value={password}

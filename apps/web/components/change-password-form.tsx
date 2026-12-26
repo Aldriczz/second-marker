@@ -29,7 +29,7 @@ export function ChangePasswordForm() {
   }
 
   return (
-    <form onSubmit={change} className="sheet grid max-w-md gap-4 p-5">
+    <form onSubmit={change} className="sheet grid gap-4 p-4 sm:p-6">
       <PasswordField label="Present password" value={current} onChange={setCurrent} autoComplete="current-password" />
       <PasswordField
         label="New password"

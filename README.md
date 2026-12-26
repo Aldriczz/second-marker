@@ -2,9 +2,9 @@
 
 When many teaching assistants mark the same assignment, the same work can get different marks. Second Marker imports the submissions, plans two markers for each, keeps the two from seeing each other's marks, and shows a coordinator where they disagree before the results go out. A small statistics service looks for markers who are stricter, more lenient or less consistent than the others, and says so only when the data supports it.
 
-![Two marks for one submission, compared for each rubric line](docs/comparison.png)
+![Two marks for one submission, 17 points apart on one scale, with the rubric lines below](docs/comparison.png)
 
-All people, marks and student answers in the demo are invented. This is a personal project. Nobody uses it for real marking.
+All people, marks and student answers in the demo are invented. Nobody uses it for real marking.
 
 ## What it does
 

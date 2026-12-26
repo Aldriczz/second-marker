@@ -21,7 +21,7 @@ export function ImportTape({ entry, rejections }: { entry: ImportSummary; reject
         aria-valuemax={totalRows}
         aria-valuenow={processedRows}
         aria-valuetext={`${processedRows} of ${totalRows} rows, ${addedRows} added, ${rejectedRows} rejected`}
-        className="relative h-9 border border-ink bg-sheet"
+        className="relative h-14 border-2 border-ink bg-sheet"
       >
         <div
           className={`h-full bg-ink ${motion}`}
@@ -30,7 +30,7 @@ export function ImportTape({ entry, rejections }: { entry: ImportSummary; reject
         {Array.from({ length: 9 }, (_, n) => (
           <span
             key={n}
-            className={`absolute bottom-0 w-px bg-edge ${n === 4 ? 'h-3.5' : 'h-2'}`}
+            className={`absolute bottom-0 w-px bg-edge ${n === 4 ? 'h-5' : 'h-3'}`}
             style={{ left: `${(n + 1) * 10}%` }}
           />
         ))}
@@ -38,7 +38,7 @@ export function ImportTape({ entry, rejections }: { entry: ImportSummary; reject
           rejections.map((rejection) => (
             <span
               key={rejection.row}
-              className="absolute top-0 h-5 w-[3px] -translate-x-1/2 bg-highlight"
+              className="absolute top-0 h-8 w-1 -translate-x-1/2 bg-highlight"
               style={{ left: `${place(rejection.row - 1.5, 0, totalRows)}%` }}
             />
           ))}

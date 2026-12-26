@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { connection } from 'next/server';
 import { LoginForm } from '@/components/login-form';
+import { BigRuler } from '@/components/ruler';
+import { TopBar } from '@/components/top-bar';
 
 export const metadata: Metadata = { title: 'Sign in' };
 
@@ -9,32 +11,28 @@ export default async function LoginPage() {
   await connection();
   const isDemo = process.env.DEMO === 'true';
   return (
-    <main className="mx-auto grid min-h-dvh max-w-4xl grid-cols-[minmax(0,1fr)] content-center gap-8 px-4 py-10 md:grid-cols-[1fr_22rem] md:gap-16">
-      <div className="md:pt-6">
-        <h1 className="text-2xl font-bold">Second Marker</h1>
-        <p className="mt-3 max-w-[38ch] text-lg text-soft">
-          Two people mark the same work without seeing each other. This shows where they disagree,
-          before the results go out.
-        </p>
-        <TwoPens />
-      </div>
-      <LoginForm isDemo={isDemo} />
-    </main>
-  );
-}
-
-/** The same drawing as on the comparison screen: first mark above the line, second below. */
-function TwoPens() {
-  return (
-    <svg viewBox="0 0 320 70" className="mt-8 w-full max-w-sm" aria-hidden="true">
-      <rect x="150" y="30" width="26" height="10" className="fill-rule" />
-      <rect x="176" y="30" width="54" height="10" className="fill-highlight" />
-      <line x1="0" y1="35" x2="320" y2="35" className="stroke-ink" strokeWidth="1.5" />
-      {Array.from({ length: 11 }, (_, i) => (
-        <line key={i} x1={1 + i * 31.8} x2={1 + i * 31.8} y1="31" y2="39" className="stroke-edge" />
-      ))}
-      <line x1="230" x2="230" y1="4" y2="35" className="stroke-pen-1" strokeWidth="5" />
-      <line x1="150" x2="150" y1="35" y2="66" className="stroke-pen-2" strokeWidth="5" />
-    </svg>
+    <>
+      <TopBar />
+      <main className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] items-start gap-10 px-4 py-8 md:grid-cols-[minmax(0,1fr)_22rem] md:py-16 lg:gap-20 lg:px-8">
+        <div>
+          <h1 className="text-2xl font-bold">Second Marker</h1>
+          <p className="mt-3 max-w-[38ch] text-lg text-soft">
+            Two people mark the same work without seeing each other. This shows where they disagree,
+            before the results go out.
+          </p>
+          {/* The same drawing as on the page where two marks are compared. */}
+          <figure className="mt-8 md:mt-12">
+            <figcaption className="mb-4 text-sm text-soft">An example: two marks for one report, 14 points apart</figcaption>
+            <BigRuler
+              first={{ name: 'First marker', points: 78 }}
+              second={{ name: 'Second marker', points: 64 }}
+              max={100}
+              tolerance={8}
+            />
+          </figure>
+        </div>
+        <LoginForm isDemo={isDemo} />
+      </main>
+    </>
   );
 }

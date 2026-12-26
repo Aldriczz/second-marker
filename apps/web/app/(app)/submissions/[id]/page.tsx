@@ -5,7 +5,8 @@ import { Correction } from '@/components/correction';
 import { DecisionForm } from '@/components/decision-form';
 import { FileLink } from '@/components/file-link';
 import { History } from '@/components/history';
-import { Ruler } from '@/components/ruler';
+import { Notice } from '@/components/notice';
+import { BigRuler, Ruler } from '@/components/ruler';
 import { api, ApiError, read } from '@/lib/api';
 import { formatDateTime, points } from '@/lib/format';
 
@@ -57,7 +58,7 @@ export default async function ComparisonPage({ params }: PageProps<'/submissions
             )}
             , {view.course}
           </p>
-          <h1 className="mt-1 text-xl font-bold">
+          <h1 className="mt-2 text-2xl font-bold">
             {view.reference}:{' '}
             {view.difference === 0 && view.linesFarApart.length === 0 && 'both marks are the same'}
             {view.difference === 0 && view.linesFarApart.length > 0 && (
@@ -72,7 +73,7 @@ export default async function ComparisonPage({ params }: PageProps<'/submissions
               </>
             )}
           </h1>
-          <p className="mt-1 text-soft">
+          <p className="mt-3 max-w-[80ch] text-soft">
             {verdict(view)}
             {widest.gap > 0 && ` The widest gap is ${widest.line.title}, ${points(widest.gap)}.`}
           </p>
@@ -84,13 +85,22 @@ export default async function ComparisonPage({ params }: PageProps<'/submissions
         )}
       </div>
 
-      <section className="sheet mt-4" aria-label="Marks for each rubric line">
-        <div className="hidden items-end border-b-2 border-ink lg:grid lg:grid-cols-[13rem_minmax(0,1fr)_4.75rem_17rem_4.75rem_minmax(0,1fr)]">
-          <p className="px-4 py-2 text-sm text-soft">Rubric line</p>
+      <section className="sheet mt-6 px-4 py-5 sm:px-6" aria-label="Both totals">
+        <BigRuler
+          first={{ name: first.markerName, points: first.total }}
+          second={{ name: second.markerName, points: second.total }}
+          max={view.maxTotal}
+          tolerance={view.tolerance}
+        />
+      </section>
+
+      <section className="sheet mt-6" aria-label="Marks for each rubric line">
+        <div className={`hidden items-end border-b-2 border-ink lg:grid ${LINE_COLUMNS}`}>
+          <p className="px-6 py-2 text-sm text-soft">Rubric line</p>
           <p className="col-span-2 border-b-4 border-pen-1 px-4 pt-3 pb-1.5 text-right font-semibold">
             {first.markerName}
           </p>
-          <p className="py-2 text-sm text-soft">Points, on one scale</p>
+          <p className="py-2 text-center text-sm text-soft">Points, on one scale</p>
           <p className="col-span-2 border-b-4 border-pen-2 px-4 pt-3 pb-1.5 font-semibold">{second.markerName}</p>
         </div>
         <div className="grid grid-cols-2 border-b-2 border-ink lg:hidden">
@@ -110,28 +120,18 @@ export default async function ComparisonPage({ params }: PageProps<'/submissions
           ))}
         </ol>
 
-        <div className="grid grid-cols-2 items-center gap-x-4 gap-y-1 border-t-2 border-ink px-4 py-3 lg:gap-x-0 lg:grid-cols-[13rem_minmax(0,1fr)_4.75rem_17rem_4.75rem_minmax(0,1fr)] lg:px-0">
-          <h2 className="col-span-2 font-bold lg:col-span-1 lg:px-4">
+        <div className={`grid grid-cols-2 items-center gap-x-4 gap-y-1 border-t-2 border-ink px-4 py-3 lg:gap-x-0 lg:px-0 ${LINE_COLUMNS}`}>
+          <h2 className="col-span-2 font-bold lg:col-span-1 lg:px-6">
             Total <span className="font-normal text-soft">out of {view.maxTotal}</span>
           </h2>
-          <p className="marks order-2 text-xl text-pen-1 lg:order-none lg:col-span-2 lg:px-4 lg:text-right">
+          <p className="marks text-xl text-pen-1 lg:col-span-2 lg:px-4 lg:text-right">
             <span className="sr-only">{first.markerName}: </span>
             {first.total}
           </p>
-          <div className="col-span-2 lg:col-span-1">
-            <Ruler
-              first={first.total}
-              second={second.total}
-              max={view.maxTotal}
-              tolerance={view.tolerance}
-              tickEvery={10}
-            >
-              {view.difference > view.tolerance
-                ? `${view.tolerance} allowed, ${view.difference - view.tolerance} over`
-                : `${points(view.difference)}, ${view.tolerance} allowed`}
-            </Ruler>
-          </div>
-          <p className="marks order-3 text-xl text-pen-2 lg:order-none lg:col-span-2 lg:px-4">
+          <p className="order-last col-span-2 text-sm text-soft lg:order-none lg:col-span-1 lg:text-center">
+            {view.difference === 0 ? 'the same total' : `${points(view.difference)} apart`}
+          </p>
+          <p className="marks text-xl text-pen-2 lg:col-span-2 lg:px-4">
             <span className="sr-only">{second.markerName}: </span>
             {second.total}
           </p>
@@ -142,17 +142,17 @@ export default async function ComparisonPage({ params }: PageProps<'/submissions
         <DecisionForm submissionId={view.submissionId} average={view.average} maxTotal={view.maxTotal} />
       )}
       {needsDecision && !isCoordinator && (
-        <p className="sheet mt-4 p-4">The coordinator will read both marks and decide.</p>
+        <p className="sheet mt-6 px-4 py-5 font-semibold sm:px-6">The coordinator will read both marks and decide.</p>
       )}
       {view.finalMark && <Outcome view={view} finalMark={view.finalMark} canCorrect={isCoordinator} />}
 
-      <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <div className="mt-12 grid items-start gap-x-8 gap-y-10 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <section aria-labelledby="work">
-          <h2 id="work" className="mb-2 text-lg font-bold">
+          <h2 id="work" className="mb-3 text-xl font-bold">
             The submitted work
           </h2>
-          <div className="sheet p-5">
-            <p className="max-w-[70ch] whitespace-pre-line break-words">{view.work}</p>
+          <div className="sheet p-5 sm:p-8">
+            <p className="work">{view.work}</p>
             {view.hasFile && <FileLink submissionId={view.submissionId} reference={view.reference} />}
           </div>
         </section>
@@ -175,6 +175,8 @@ function verdict(view: ComparisonView): string {
   return `${reason}, so ${view.status === 'review' ? 'this needs a decision' : 'the coordinator decided'}.`;
 }
 
+const LINE_COLUMNS = 'lg:grid-cols-[14rem_minmax(0,1fr)_4.75rem_17rem_4.75rem_minmax(0,1fr)]';
+
 interface LineRowProps {
   line: RubricLine;
   first: { points: number; comment: string };
@@ -187,8 +189,8 @@ interface LineRowProps {
 
 function LineRow({ line, first, second, gap, names, rulerWidth, isMarked }: LineRowProps) {
   return (
-    <li className="grid grid-cols-2 gap-x-4 gap-y-2 border-b border-rule px-4 py-3 last:border-b-0 lg:grid-cols-[13rem_minmax(0,1fr)_4.75rem_17rem_4.75rem_minmax(0,1fr)] lg:gap-x-0 lg:px-0">
-      <h2 className="col-span-2 font-semibold lg:col-span-1 lg:px-4">
+    <li className={`grid grid-cols-2 gap-x-4 gap-y-2 border-b border-rule px-4 py-3 last:border-b-0 lg:gap-x-0 lg:px-0 ${LINE_COLUMNS}`}>
+      <h2 className="col-span-2 font-semibold lg:col-span-1 lg:px-6">
         {line.title} <span className="text-sm font-normal whitespace-nowrap text-soft">max {line.maxPoints}</span>
       </h2>
 
@@ -229,11 +231,11 @@ interface OutcomeProps {
 
 function Outcome({ view, finalMark, canCorrect }: OutcomeProps) {
   return (
-    <section className="sheet mt-4 p-4" aria-labelledby="final">
-      <div className="flex flex-wrap items-baseline gap-x-8 gap-y-2">
-        <h2 id="final" className="font-bold">
+    <section className="sheet mt-6 px-4 py-5 sm:px-6" aria-labelledby="final">
+      <div className="flex flex-wrap items-baseline gap-x-10 gap-y-2">
+        <h2 id="final" className="text-lg font-bold">
           Final mark{' '}
-          <span className="marks ml-2 text-xl">
+          <span className="marks ml-2 text-2xl">
             {finalMark.points}
             <span className="text-base text-soft"> / {view.maxTotal}</span>
           </span>
@@ -250,7 +252,7 @@ function Outcome({ view, finalMark, canCorrect }: OutcomeProps) {
         )}
       </div>
       {finalMark.corrections.length > 0 && (
-        <ul className="mt-3 border-t border-rule pt-2 text-sm" aria-label="Corrections">
+        <ul className="mt-4 border-t border-rule pt-3 text-sm" aria-label="Corrections">
           {finalMark.corrections.map((correction, index) => (
             <li key={correction.correctedAt}>
               Corrected from <span className="marks">{correction.oldPoints}</span> to{' '}
@@ -276,15 +278,18 @@ function Outcome({ view, finalMark, canCorrect }: OutcomeProps) {
 
 function NotYet() {
   return (
-    <div className="sheet max-w-xl p-6">
-      <h1 className="text-xl font-bold">There is nothing to compare yet</h1>
-      <p className="mt-2 text-soft">
+    <Notice
+      title="There is nothing to compare yet"
+      action={
+        <Link href="/" className="button">
+          Go to my start page
+        </Link>
+      }
+    >
+      <p>
         Both markers must submit first. Until then nobody can open the marks, so that neither marker
         is influenced by the other.
       </p>
-      <Link href="/" className="button mt-4">
-        Go to my start page
-      </Link>
-    </div>
+    </Notice>
   );
 }

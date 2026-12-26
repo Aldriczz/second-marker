@@ -34,26 +34,31 @@ export default async function MarkingPage({ params }: PageProps<'/submissions/[i
           </nav>
         )}
       </div>
-      <h1 className="mt-1 text-xl font-bold">
-        {sheet.outcome === 'open' ? 'Mark' : 'Your mark for'} {sheet.reference}
-      </h1>
+      <div className="mt-1 flex flex-wrap items-end justify-between gap-x-8 gap-y-1">
+        <h1 className="text-2xl font-bold">
+          {sheet.outcome === 'open' ? 'Mark' : 'Your mark for'} {sheet.reference}
+        </h1>
+        {sheet.outcome === 'open' && (
+          <p className="hidden text-sm text-soft lg:block">Changes are saved while you type. Enter goes to the next line.</p>
+        )}
+      </div>
       <div className="mt-4 grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <section aria-labelledby="work" className="lg:sticky lg:top-4">
           <h2 id="work" className="sr-only">
             The submitted work
           </h2>
           {sheet.hasFile && (
-            <p className="sheet border-b-0! px-5 py-1 lg:px-7">
+            <p className="sheet border-b-0! px-5 py-1 sm:px-8">
               <FileLink submissionId={sheet.submissionId} reference={sheet.reference} />
             </p>
           )}
           <div
-            className="sheet p-5 lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto lg:p-7"
+            className="sheet p-5 sm:p-8 lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto"
             tabIndex={0}
             role="region"
             aria-label="Text of the submitted work"
           >
-            <p className="max-w-[70ch] whitespace-pre-line break-words">{sheet.work}</p>
+            <p className="work">{sheet.work}</p>
           </div>
         </section>
         {/* The key gives the next submission its own store instead of the state of this one. */}

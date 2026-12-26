@@ -48,7 +48,8 @@ export function DecisionForm({ submissionId, average, maxTotal, previous }: Deci
   }
 
   return (
-    <form onSubmit={settle} noValidate className="sheet mt-4 grid gap-3 border-2! border-ink! p-4">
+    // At the bottom of the window until its own place comes, so the marks are read with the decision in reach.
+    <form onSubmit={settle} noValidate className={`sheet mt-6 grid gap-3 border-2! border-ink! px-4 py-4 sm:px-6 ${isCorrection ? '' : 'lg:sticky lg:bottom-0 lg:z-10'}`}>
       <div className="grid gap-4 md:grid-cols-[13rem_minmax(0,1fr)_auto] md:items-start">
         <div>
           <label className="label" htmlFor="final-mark">

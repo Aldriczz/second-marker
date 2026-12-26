@@ -57,9 +57,9 @@ export function AllocationPlanner({ assignmentId, view }: { assignmentId: string
   }
 
   return (
-    <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+    <div className="mt-8 grid items-start gap-x-8 gap-y-10 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
       <section aria-labelledby="work" className="min-w-0">
-        <h2 id="work" className="mb-2 text-lg font-bold">
+        <h2 id="work" className="mb-3 text-lg font-bold md:mt-1.5">
           Who marks, and how much
         </h2>
         <fieldset className="sheet">
@@ -90,9 +90,9 @@ export function AllocationPlanner({ assignmentId, view }: { assignmentId: string
                           )}
                         </span>
                       </span>
-                      <span className="mt-1 flex h-2.5 gap-0.5" aria-hidden="true">
+                      <span className="mt-1.5 flex h-3.5 gap-0.5" aria-hidden="true">
                         <span className="bg-ink" style={{ width: `${(marker.assigned / most) * 100}%` }} />
-                        <span className="border border-ink bg-rule" style={{ width: `${(extra / most) * 100}%` }} hidden={extra === 0} />
+                        <span className="grows origin-left border border-ink bg-rule" style={{ width: `${(extra / most) * 100}%` }} hidden={extra === 0} />
                       </span>
                     </span>
                   </label>
@@ -114,10 +114,10 @@ export function AllocationPlanner({ assignmentId, view }: { assignmentId: string
       </section>
 
       <section aria-labelledby="plan" className="min-w-0">
-        <h2 id="plan" className="mb-2 text-lg font-bold">
+        <h2 id="plan" className="mb-3 text-xl font-bold">
           {plan ? 'The plan' : canPlan ? `${amount(view.unassigned, 'submission')} without markers` : 'Every submission has two markers'}
         </h2>
-        <div className="sheet grid gap-5 p-4">
+        <div className="sheet grid gap-5 p-4 sm:p-6">
           {plan ? (
             <p>
               {amount(plan.submissions, 'submission')}, two markers each. Everyone chosen gets{' '}
@@ -160,7 +160,7 @@ function Pairs({ pairs, view, chosen, isPlan }: { pairs: PairCount[]; view: Allo
   if (pairs.length === 0) return null;
   return (
     <>
-      <h3 className="mt-6 mb-1 text-lg font-bold">{isPlan ? 'Who would share work with whom' : 'Who shares work with whom'}</h3>
+      <h3 className="mt-10 mb-1 text-lg font-bold">{isPlan ? 'Who would share work with whom' : 'Who shares work with whom'}</h3>
       <p className="mb-3 text-sm text-soft">
         The number is how many submissions two people both mark. Black is far more than an even share. Marker analysis can compare two people
         only through work that they share, directly or through others.

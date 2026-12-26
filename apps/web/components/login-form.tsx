@@ -35,7 +35,7 @@ export function LoginForm({ isDemo }: { isDemo: boolean }) {
 
   return (
     <div className="sheet">
-      <form onSubmit={signIn} className="grid gap-4 p-5">
+      <form onSubmit={signIn} className="grid gap-4 p-5 pb-3 sm:p-6 sm:pb-3">
         <div>
           <label className="label" htmlFor="email">
             Email
@@ -75,7 +75,7 @@ export function LoginForm({ isDemo }: { isDemo: boolean }) {
         </p>
       </form>
       {isDemo && (
-        <section className="border-t border-rule bg-shade p-5" aria-labelledby="demo-accounts">
+        <section className="border-t border-rule bg-shade p-5 sm:p-6" aria-labelledby="demo-accounts">
           <h2 id="demo-accounts" className="font-semibold">
             Demo accounts
           </h2>
@@ -87,7 +87,7 @@ export function LoginForm({ isDemo }: { isDemo: boolean }) {
               <li key={account.email}>
                 <button
                   type="button"
-                  className="button button-plain w-full flex-wrap justify-between! gap-x-4 font-normal!"
+                  className="button button-plain w-full flex-wrap justify-between! gap-x-4 py-1 font-normal!"
                   onClick={() => {
                     setEmail(account.email);
                     setPassword(DEMO_PASSWORD);

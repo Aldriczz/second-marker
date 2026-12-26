@@ -71,7 +71,7 @@ export function AssignmentForm() {
   }
 
   return (
-    <form onSubmit={create} className="sheet mt-4 max-w-4xl p-5">
+    <form onSubmit={create} className="sheet min-w-0 p-4 sm:p-6">
       <div className="grid gap-4 md:grid-cols-[1fr_1fr_7rem_9rem]">
         <div>
           <label className="label" htmlFor="course">
@@ -138,7 +138,7 @@ export function AssignmentForm() {
         decide, also when the totals are the same. Leave it empty to look at the total only.
       </p>
 
-      <fieldset className="mt-6">
+      <fieldset className="mt-8">
         <legend className="text-lg font-bold">Rubric</legend>
         <ol className="mt-2 divide-y divide-rule border-y border-rule">
           {lines.map((line, index) => (
@@ -196,7 +196,7 @@ export function AssignmentForm() {
             </li>
           ))}
         </ol>
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-4">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
           <button
             type="button"
             className="button button-plain"
@@ -206,12 +206,12 @@ export function AssignmentForm() {
             Add a line
           </button>
           <p>
-            Total <span className="marks text-lg">{total}</span>
+            Total <span className="marks ml-1 text-xl">{total}</span>
           </p>
         </div>
       </fieldset>
 
-      <div className="mt-5 grid gap-3">
+      <div className="mt-6 grid gap-3 border-t border-edge pt-6">
         <FormMessage message={message} />
         <button type="submit" className="button justify-self-start" disabled={isSending}>
           {isSending ? 'Creating' : 'Create assignment'}

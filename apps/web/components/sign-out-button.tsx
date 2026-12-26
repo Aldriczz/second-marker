@@ -42,14 +42,14 @@ export function SignOutButton({ userId }: { userId: string }) {
       <button
         type="button"
         onClick={ask}
-        className="min-h-11 px-1 underline decoration-edge underline-offset-4 hover:decoration-sheet focus-visible:outline-sheet"
+        className="min-h-11 underline decoration-edge underline-offset-4 hover:decoration-sheet focus-visible:outline-sheet"
       >
         {hasFailed ? 'Not signed out. Try again' : 'Sign out'}
       </button>
       <dialog
         ref={question}
         aria-labelledby="unsent-title"
-        className="m-auto w-[min(28rem,calc(100vw-2rem))] border-2 border-ink bg-sheet p-5 text-ink backdrop:bg-ink/60"
+        className="m-auto w-[min(28rem,calc(100vw-2rem))] border-2 border-ink bg-sheet p-6 text-ink backdrop:bg-ink/60"
       >
         <h2 id="unsent-title" className="text-lg font-bold">
           {unsent === 1 ? 'One sheet has' : `${unsent} sheets have`} changes that are not saved

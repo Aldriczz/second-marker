@@ -4,12 +4,12 @@ import { formatDateTime, points } from '@/lib/format';
 export function History({ events }: { events: HistoryEvent[] }) {
   return (
     <section aria-labelledby="history">
-      <h2 id="history" className="mb-2 text-lg font-bold">
+      <h2 id="history" className="mb-3 text-xl font-bold">
         History
       </h2>
       <ol className="sheet divide-y divide-rule">
         {groupSaves(events).map((group) => (
-          <li key={group[0]!.id} className="flex justify-between gap-4 px-4 py-2 text-sm">
+          <li key={group[0]!.id} className="flex justify-between gap-4 px-4 py-3 text-sm sm:px-5">
             <div className="min-w-0 break-words">
               <p className="font-semibold">{group[0]!.actorName}</p>
               {group.map((event) => (

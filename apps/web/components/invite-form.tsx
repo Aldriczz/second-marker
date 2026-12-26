@@ -34,7 +34,7 @@ export function InviteForm() {
   }
 
   return (
-    <form onSubmit={invite} className="sheet grid gap-4 p-4">
+    <form onSubmit={invite} className="sheet grid gap-4 p-4 sm:p-6">
       <div>
         <label className="label" htmlFor="name">
           Name

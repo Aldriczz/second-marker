@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import type { QueueItem } from '@contract';
+import { Notice } from '@/components/notice';
 import { api, read } from '@/lib/api';
 import { OUTCOME_LABEL } from '@/lib/format';
 
@@ -13,17 +15,16 @@ export default async function QueuePage() {
 
   if (queue.length === 0) {
     return (
-      <div className="sheet max-w-xl p-6">
-        <h1 className="text-xl font-bold">Nothing to mark yet</h1>
-        <p className="mt-2 text-soft">Submissions appear here when a coordinator assigns them to you.</p>
-      </div>
+      <Notice title="Nothing to mark yet">
+        <p>Submissions appear here when a coordinator assigns them to you. You can leave this page open.</p>
+      </Notice>
     );
   }
 
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-xl font-bold">
+        <h1 className="text-2xl font-bold">
           {open.length === 0 ? 'You have marked everything' : `${open.length} left to mark`}
         </h1>
         {next && (
@@ -33,55 +34,50 @@ export default async function QueuePage() {
         )}
       </div>
 
-      {open.length > 0 && (
-        <ul className="sheet mt-4 divide-y divide-rule">
-          {open.map((item) => (
-            <li
-              key={item.submissionId}
-              className="grid grid-cols-[5rem_minmax(0,1fr)] items-center gap-x-4 px-4 py-2 sm:grid-cols-[5rem_minmax(0,1fr)_auto]"
-            >
-              <Link
-                href={`/submissions/${item.submissionId}/mark`}
-                className="marks row-span-2 inline-flex min-h-11 items-center justify-self-start text-lg font-semibold sm:row-span-1"
-              >
-                {item.reference}
-              </Link>
-              <p className="text-sm text-soft">
-                {item.assignmentTitle}, {item.course}
-              </p>
-              <p className="text-sm">
-                {item.linesMarked === 0
-                  ? 'Not started'
-                  : `${item.linesMarked} of ${item.linesTotal} lines, ${item.ownTotal} points so far`}
-              </p>
-            </li>
-          ))}
-        </ul>
-      )}
+      {[...Map.groupBy(open, (item) => `${item.assignmentTitle}, ${item.course}`)].map(([assignment, items]) => (
+        <section key={assignment} className="mt-8" aria-label={assignment}>
+          <h2 className="text-lg font-bold">
+            {items[0]!.assignmentTitle}
+            <span className="font-normal text-soft">, {items[0]!.course}</span>
+          </h2>
+          <ul className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-2 sm:grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] sm:gap-3">
+            {items.map((item) => (
+              <Slip key={item.submissionId} item={item} />
+            ))}
+          </ul>
+        </section>
+      ))}
 
       {done.length > 0 && (
-        <section className="mt-8" aria-labelledby="done">
-          <h2 id="done" className="mb-2 text-lg font-bold">
+        <section className="mt-12" aria-labelledby="done">
+          <h2 id="done" className="mb-3 text-xl font-bold">
             Submitted
           </h2>
-          <div className="sheet overflow-x-auto" tabIndex={0} role="region" aria-label="Table of submitted marks">
-            <table className="table min-w-[34rem]">
-              <thead>
-                <tr>
-                  <th scope="col">Reference</th>
-                  <th scope="col" className="number">
+          <div className="sheet relative overflow-x-auto" tabIndex={0} role="region" aria-label="Table of submitted marks">
+            <table className="table table-slips" role="table">
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th scope="col" role="columnheader">
+                    Reference
+                  </th>
+                  <th scope="col" role="columnheader">
+                    Assignment
+                  </th>
+                  <th scope="col" role="columnheader">
+                    Status
+                  </th>
+                  <th scope="col" role="columnheader" className="number">
                     Your mark
                   </th>
-                  <th scope="col" className="number">
+                  <th scope="col" role="columnheader" className="number">
                     Final mark
                   </th>
-                  <th scope="col">Status</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody role="rowgroup">
                 {done.map((item) => (
-                  <tr key={item.submissionId}>
-                    <td className="marks">
+                  <tr key={item.submissionId} role="row">
+                    <td role="cell" className="marks">
                       <Link
                         href={
                           item.outcome === 'waiting'
@@ -93,9 +89,22 @@ export default async function QueuePage() {
                         {item.reference}
                       </Link>
                     </td>
-                    <td className="number">{item.ownTotal}</td>
-                    <td className="number font-bold">{item.finalMark}</td>
-                    <td className="text-sm">{OUTCOME_LABEL[item.outcome]}</td>
+                    <td role="cell" className="text-sm text-soft">
+                      {item.assignmentTitle}
+                    </td>
+                    <td
+                      role="cell"
+                      // On a phone the final mark already says that it is final.
+                      className={`text-sm ${item.finalMark === null ? 'max-md:order-last max-md:col-span-2' : 'max-md:hidden'}`}
+                    >
+                      {OUTCOME_LABEL[item.outcome]}
+                    </td>
+                    <td role="cell" className="number" data-label="Your mark">
+                      {item.ownTotal}
+                    </td>
+                    <td role="cell" className="number font-bold" data-label="Final">
+                      {item.finalMark}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -104,5 +113,29 @@ export default async function QueuePage() {
         </section>
       )}
     </>
+  );
+}
+
+/** One sheet of the pile. The link covers all of it, and one box is filled for each line with points. */
+function Slip({ item }: { item: QueueItem }) {
+  return (
+    <li className="sheet relative p-3 focus-within:outline-3 focus-within:outline-offset-2 hover:border-ink sm:p-4">
+      <Link
+        href={`/submissions/${item.submissionId}/mark`}
+        className="marks text-lg font-semibold outline-none after:absolute after:inset-0"
+      >
+        {item.reference}
+      </Link>
+      <div className="mt-2 flex gap-1" aria-hidden="true">
+        {Array.from({ length: item.linesTotal }, (_, index) => (
+          <span key={index} className={`h-2.5 max-w-6 flex-1 border border-ink ${index < item.linesMarked ? 'bg-ink' : ''}`} />
+        ))}
+      </div>
+      <p className="mt-2 text-sm text-soft">
+        {item.linesMarked === 0
+          ? 'Not started'
+          : `${item.linesMarked} of ${item.linesTotal} lines, ${item.ownTotal} points so far`}
+      </p>
+    </li>
   );
 }

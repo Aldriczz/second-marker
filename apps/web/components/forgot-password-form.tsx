@@ -22,7 +22,7 @@ export function ForgotPasswordForm({ isDemo }: { isDemo: boolean }) {
 
   return (
     <div className="sheet">
-      <form onSubmit={ask} className="grid gap-4 p-5">
+      <form onSubmit={ask} className="grid gap-4 p-5 sm:p-6">
         <div>
           <label className="label" htmlFor="email">
             Email
@@ -52,7 +52,7 @@ export function ForgotPasswordForm({ isDemo }: { isDemo: boolean }) {
         </div>
       </form>
       {isDemo && (
-        <p className="border-t border-rule bg-shade p-5 text-sm text-soft">
+        <p className="border-t border-rule bg-shade p-5 text-sm sm:px-6 text-soft">
           The demo sends no mail. It writes a text file into the folder <span className="marks">outbox</span>, next to
           the code.
         </p>

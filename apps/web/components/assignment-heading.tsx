@@ -12,7 +12,7 @@ interface AssignmentHeadingProps {
 /** The name of the assignment and the four things a coordinator does with it, on each of its pages. */
 export function AssignmentHeading({ id, course, title, children }: AssignmentHeadingProps) {
   return (
-    <div className="border-b border-edge">
+    <div>
       <p className="text-sm text-soft">
         <Link href="/assignments" className="thumb">
           Assignments
@@ -22,7 +22,7 @@ export function AssignmentHeading({ id, course, title, children }: AssignmentHea
         <h1 className="mt-1 text-xl font-bold">{title}</h1>
         {children}
       </div>
-      <nav aria-label="Assignment" className="mt-2 flex flex-wrap gap-x-6">
+      <nav aria-label="Assignment" className="mt-2 flex flex-wrap gap-x-2.5 border-b border-edge text-sm min-[22rem]:gap-x-4 sm:gap-x-7 sm:text-base">
         <NavLink href={`/assignments/${id}`} tone="light">
           Marks
         </NavLink>

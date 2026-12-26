@@ -10,10 +10,10 @@ const PARTS = [
 /** One bar for all submissions, with the counts written out below it. */
 export function Progress({ progress }: { progress: ProgressCounts }) {
   const total = PARTS.reduce((sum, part) => sum + progress[part.key], 0);
-  if (total === 0) return <p className="text-sm text-soft">No submissions yet</p>;
+  if (total === 0) return <p className="text-soft">No submissions yet</p>;
   return (
     <div>
-      <div className="flex h-4 border border-ink" aria-hidden="true">
+      <div className="flex h-5 border border-ink" aria-hidden="true">
         {PARTS.filter((part) => progress[part.key] > 0).map((part) => (
           <div
             key={part.key}
@@ -22,11 +22,13 @@ export function Progress({ progress }: { progress: ProgressCounts }) {
           />
         ))}
       </div>
-      <ul className="mt-1.5 flex flex-wrap gap-x-4 gap-y-0.5 text-sm">
+      <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm">
         {PARTS.filter((part) => progress[part.key] > 0).map((part) => (
-          <li key={part.key} className="flex items-center gap-1.5 whitespace-nowrap">
-            <span className={`size-2.5 border border-ink ${part.fill}`} aria-hidden="true" />
-            {progress[part.key]} {part.label}
+          <li key={part.key} className="flex items-center gap-2 whitespace-nowrap">
+            <span className={`size-3 border border-ink ${part.fill}`} aria-hidden="true" />
+            <span>
+              <span className="marks">{progress[part.key]}</span> {part.label}
+            </span>
           </li>
         ))}
       </ul>
